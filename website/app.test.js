@@ -1,0 +1,50 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const js = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+test('local links, anchors, ids and examples', () => {
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [,src] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    if (src.startsWith('https:') || src==='#') continue;
+    assert.ok(src.startsWith('#') ? ids.includes(src.substring(1)) : fs.existsSync(path.join(__dirname, src)), src);
+  }
+  for (const [,id] of html.matchAll(/data-copy="([^"]+)"/g)) assert.ok(ids.includes(id));
+  assert.ok(JSON.parse(html.match(/id="manifest">([^<]+)/)[1]).apps.mobile);
+});
+test('command generation respects hidden options and shell quotes', () => {
+  const nodes = {};
+  const fields = [];
+  const labels = [];
+  for (const [,id] of html.matchAll(/\bid="([^"]+)"/g)) nodes[id] = {id,value:'',textContent:''};
+  for (const [,list,tag,id] of html.matchAll(/<label(?: data-for="([^"]*)")?>[^<]*<(input[^>]*?|select) id="([^"]+)"/g)) {
+    const field = nodes[id];
+    field.type = tag.includes('checkbox') ? 'checkbox' : 'text';
+    const label = {firstElementChild:field,dataset:{for:list}};
+    field.closest = () => label.hidden;
+    if (list) labels.push(label);
+    fields.push(field);
+  }
+  nodes.controls.elements = fields;
+  nodes.cmd.value = 'verify';
+  const context = {document:{getElementById:id=>nodes[id],querySelectorAll:q=>q==='[data-for]'?labels:[]}};
+  vm.runInNewContext(js,context);
+  function preview() {context.update();return nodes.preview.textContent;}
+  assert.equal(preview(),'apps-factory verify');
+  nodes.scheme.value="John's App";
+  nodes.json.checked=true;
+  assert.equal(preview(),"apps-factory verify --scheme='John'\\''s App' --json");
+  nodes.all.checked=true;
+  assert.equal(preview(),'apps-factory verify --all --json');
+  nodes.cmd.value='ship';
+  assert.doesNotMatch(preview(),/--all|--execute|--upload/);
+  nodes.cmd.value='detect';
+  assert.equal(preview(),'apps-factory detect --json');
+  for (const key of ['existing','new','multi','package']) {
+    context.chooseFlow(key);
+    assert.match(nodes.quick.textContent,/apps-factory verify/);
+  }
+});

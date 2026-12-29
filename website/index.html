@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>apps-factory — Local verification for Apple apps</title>
+<meta name="description" content="Verify iOS, tvOS and macOS apps from your terminal. Run tests, review compact diagnostics and prepare a signed release with Xcode.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="#"><img src="mark.svg" alt="" width="34" height="34">apps-factory</a>
+<nav><a href="#start">Quickstart</a><a href="#builder">Command builder</a><a href="#reference">Reference</a></nav>
+<a class="repo" href="https://github.com/therahulgoel/apps-factory">GitHub <span>↗</span></a></div></header>
+<main>
+<section class="wrap hero">
+<div><div class="eyebrow"><i></i> APPLE DEVELOPER TOOLS &nbsp; / &nbsp; V1</div>
+<h1>Build, test, ship<span>.</span><br>From your Mac.</h1>
+<p class="intro">Run Xcode builds and tests, capture simulator screenshots, and prepare signed releases for iOS, tvOS and macOS from a single CLI.</p>
+<div class="actions"><a class="primary" href="#start">Get started <span>↓</span></a><a href="#builder">Build a command <span>→</span></a></div>
+</div>
+<img class="stack" src="stack.svg" alt="Three stacked layers representing build, test and ship" width="560" height="458">
+</section>
+<div class="bar"><div class="wrap"><span>Runs locally</span><b>+</b><span>One Go binary</span><b>+</b><span>Swift Package Manager</span><b>+</b><span>JSON &amp; Markdown reports</span></div></div>
+<section class="wrap block" id="start">
+<div class="label">01 / QUICKSTART</div><h2>Your first verification</h2>
+<div class="tabs" role="group" aria-label="Choose project type">
+<button data-flow="existing" aria-pressed="true">Existing app</button><button data-flow="new" aria-pressed="false">New project</button><button data-flow="multi" aria-pressed="false">Monorepo</button><button data-flow="package" aria-pressed="false">Swift package</button></div>
+<div class="split">
+<div class="guide"><h3 id="flowtitle">Start with your Xcode project</h3><p id="guide">Use the directory containing your workspace or project. Share your scheme in Xcode and install a matching simulator runtime. No manifest is required.</p>
+<p>Build from a local checkout with Go 1.22+ on macOS. Select full Xcode, then run these commands in the repository root. Replace the sample paths and schemes.</p></div>
+<div class="terminal"><div class="cap"><span><i></i><i></i><i></i></span> zsh <button data-copy="quick">Copy</button></div><pre id="quick"></pre></div>
+</div>
+<p class="hint">Open the run directory printed by <code>verify</code> to find the raw log, JSON report, Markdown summary and any screenshots. Use <code>--skip-sim</code> to avoid launching the app.</p>
+</section>
+<section class="tinted" id="builder"><div class="wrap block">
+<div class="label">02 / COMMAND BUILDER</div><h2>Configure your run</h2>
+<p>Preview a command for your terminal. Inputs stay in this page. Shipping commands are dry runs.</p>
+<div class="panel">
+<form id="controls">
+<label>Command<select id="cmd"><option>verify</option><option>detect</option><option>doctor</option><option>preflight</option><option>ship</option><option>apps</option><option>init</option><option>clean</option></select></label>
+<label>Project directory<input id="dir" value="." spellcheck="false"></label>
+<label data-for="verify doctor ship">Platform<select id="platform"><option value="">Project default</option><option value="ios">iOS</option><option value="tvos">tvOS</option><option value="macos">macOS</option></select></label>
+<label data-for="verify ship">Scheme<input id="scheme" placeholder="Auto if unique"></label>
+<label data-for="verify ship preflight clean">Manifest app<input id="app" placeholder="Optional app key"></label>
+<label data-for="verify preflight ship">Metadata file<input id="metadata" placeholder="Optional JSON path"></label>
+<label data-for="ship">Export options<input id="export-options" placeholder="ExportOptions.plist"></label>
+<label data-for="verify">Simulator name<input id="device" placeholder="Automatic"></label>
+<div class="checks">
+<label data-for="verify preflight clean"><input type="checkbox" id="all">All apps</label>
+<label data-for="verify"><input type="checkbox" id="isolate">Isolate HEAD</label>
+<label data-for="verify"><input type="checkbox" id="skip-tests">Skip tests</label>
+<label data-for="verify"><input type="checkbox" id="skip-sim">Skip screenshots</label>
+<label data-for="verify"><input type="checkbox" id="preflight">Preflight</label>
+<label data-for="verify preflight ship"><input type="checkbox" id="strict">Strict checks</label>
+<label data-for="verify"><input type="checkbox" id="ci">GitHub summary</label>
+<label><input type="checkbox" id="json">JSON</label>
+</div></form>
+<div class="terminal"><div class="cap">Command preview <button data-copy="preview">Copy</button></div><pre id="preview" aria-live="polite"></pre></div>
+<p id="note"></p></div>
+</div></section>
+<section class="wrap block" id="reference"><div class="label">03 / REFERENCE</div><h2>From local builds to CI</h2>
+<details open><summary>Which files do I need?</summary><p>For one app, point <code>--dir</code> at the folder containing a single workspace, project or Package.swift. If Xcode lists multiple schemes, pass <code>--scheme</code>. A Swift package runs on the Mac host.</p>
+<p>For several apps, run <code>apps-factory init</code> at the repository root. Edit <code>apps-factory.json</code> before running <code>verify --all</code>. App directories resolve from the manifest. Metadata and export options resolve from each app.</p>
+<div class="terminal"><div class="cap">apps-factory.json<button data-copy="manifest">Copy</button></div><pre id="manifest">{
+  "apps": {
+    "mobile": { "dir": "apps/ios", "platform": "ios", "scheme": "Orbit" },
+    "living-room": { "dir": "apps/tv", "platform": "tvos", "scheme": "OrbitTV" }
+  }
+}</pre></div></details>
+<details><summary>How do I select a simulator?</summary><p>Use <code>detect --json</code> to find available UDIDs. Pass <code>--udid ID</code> or <code>--device 'iPhone 16' --os latest</code>. With <code>--all-devices</code> the CLI captures each matching simulator. It installs and launches the app, waits two seconds, then checks the PNG. Choose a dedicated test device for reproducible screenshots.</p></details>
+<details><summary>How do I use GitHub Actions or a coding agent?</summary><p>Run on macOS. After building the CLI, use <code>apps-factory verify --all --preflight --ci --json --skip-sim</code> in a configured monorepo. Read the process exit code and each result’s <code>success</code> field. Use <code>--isolate</code> for committed HEAD only. Uncommitted changes and ignored dependencies stay behind.</p><p>Collect only reports you intend to share. Logs and screenshots can contain private data. <code>clean --all</code> removes completed run directories, including archives.</p></details>
+<details><summary>What does preflight check?</summary><p>Offline checks read privacy manifests, plist values and optional metadata. Swift API and StoreKit checks are heuristics. Generated Info.plist values and target membership may need manual review. <code>--strict</code> requires metadata and turns warnings into errors. This cannot predict App Review.</p></details>
+<details><summary>How do I archive or upload?</summary><p>Start with <code>apps-factory ship --app mobile</code>. Check the scheme, Release signing team and bundle identifier, then commit your changes. Add <code>--execute</code> for a signed archive. Supply <code>--export-options ExportOptions.plist</code> for a local export. <code>--bump</code> overrides the archive’s integer build number once.</p><p>To upload, set <code>bundle_id</code> and <code>team_id</code> in the manifest. Configure an App Store Connect export plist, <code>ASC_API_KEY_ID</code>, <code>ASC_API_ISSUER_ID</code> and an absolute <code>ASC_API_KEY_PATH</code> outside your repository. Only add <code>--execute --upload</code> when ready. Check processing in App Store Connect afterward.</p></details>
+</section>
+</main>
+<footer><div class="wrap nav"><a class="brand" href="#"><img src="mark.svg" alt="" width="30" height="30">apps-factory</a><span>MIT License</span><a href="#start">Back to quickstart ↑</a></div></footer>
+<noscript>Enable JavaScript for the command builder. Start with go build -o apps-factory . and ./apps-factory --help.</noscript>
+</body></html>

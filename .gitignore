@@ -1,0 +1,17 @@
+/apps-factory
+/dist/
+.apps-factory/
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+.DS_Store
+*.p8
+*.p12
+*.mobileprovision
+*.xcarchive
+*.ipa
+.env
+.env.*
+coverage.out
+node_modules/

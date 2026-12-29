@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 458" fill="none">
+<defs>
+ <pattern id="grid" width="26" height="15" patternUnits="userSpaceOnUse"><path d="M0 0 26 15M0 15 26 0" stroke="#c5c6c0" stroke-width=".65"/></pattern>
+ <radialGradient id="fade"><stop offset=".48" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <mask id="mask"><ellipse cx="280" cy="230" rx="287" ry="228" fill="url(#fade)"/></mask>
+ <linearGradient id="steel" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e6e6df"/></linearGradient>
+ <linearGradient id="orange" x2="1" y2=".4"><stop stop-color="#ff8242"/><stop offset="1" stop-color="#ff4815"/></linearGradient>
+ <linearGradient id="ink" x2="1" y2="1"><stop stop-color="#464947"/><stop offset="1" stop-color="#151716"/></linearGradient>
+ <path id="plate" d="M-155-17 -32-88Q0-106 32-88L155-17Q185 0 155 17L32 88Q0 106-32 88L-155 17Q-185 0-155-17Z"/>
+ <path id="edge" d="M-170 0V17Q-170 26-155 34L-32 105Q0 123 32 105L155 34Q170 26 170 17V0"/>
+ <g id="plus" stroke="#787971"><path d="M-5 0H5M0-5V5"/></g>
+ <pattern id="stripe" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0V5" stroke="black" opacity=".25"/></pattern>
+</defs>
+<path d="M0 0H560V458H0Z" fill="url(#grid)" mask="url(#mask)"/>
+<g stroke="#9b9e97" stroke-dasharray="4 5"><path d="M110 129V347M450 129V347M280 19V439M43 172 280 35 517 172M43 281 280 418 517 281"/></g>
+<use href="#plus" x="43" y="172"/><use href="#plus" x="43" y="281"/><use href="#plus" x="517" y="172"/><use href="#plus" x="517" y="281"/>
+<g transform="translate(280 304)" stroke="#1c211f" stroke-width="1.6">
+<use href="#plate" y="35" fill="#171914" opacity=".1" stroke="none"/>
+<use href="#edge" fill="#c4c6bd"/><use href="#edge" fill="url(#stripe)"/><use href="#plate" fill="url(#steel)"/>
+<use href="#plate" transform="scale(.86)" stroke="#989b93" stroke-dasharray="4 3"/>
+<path d="m68 48 37-21 21 12-37 21z" fill="#1b1d1b"/>
+<g transform="translate(0 -84)">
+<use href="#plate" y="32" fill="#141411" opacity=".14" stroke="none"/>
+<use href="#edge" fill="#ad3414"/><use href="#edge" fill="url(#stripe)"/><use href="#plate" fill="url(#orange)"/>
+<use href="#plate" transform="scale(.87)" stroke="#ffb089"/>
+<path d="m-118 43 54 31m-54-24 54 31" stroke="#60250e"/>
+</g>
+<g transform="translate(0 -175)">
+<use href="#plate" y="38" fill="#3b1913" opacity=".21" stroke="none"/>
+<use href="#edge" fill="#171917"/><use href="#plate" fill="url(#ink)"/>
+<use href="#plate" transform="scale(.93)" stroke="#777974" stroke-width="1"/>
+<g transform="matrix(.866 .5 -.866 .5 0 0)" stroke-width="14" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+<path d="m-47-31 34 31-34 31"/><path d="M6 31H48" stroke="#ff6633"/>
+</g>
+<path d="m80 68 46-26" stroke="#fc6432" stroke-width="4" stroke-linecap="round"/>
+</g>
+</g>
+<g stroke="#555951"><path d="M135 162H60L36 138M414 252H496L517 231M143 334H72L43 363"/></g>
+<g fill="#fa5926" stroke="#f9f9f5" stroke-width="2"><circle cx="135" cy="162" r="4"/><circle cx="414" cy="252" r="4"/><circle cx="143" cy="334" r="4"/></g>
+<g fill="#454840" font-family="Menlo,monospace" font-size="11" letter-spacing="1"><text x="14" y="129">BUILD</text><text x="491" y="222">TEST</text><text x="19" y="380">SHIP</text></g>
+</svg>

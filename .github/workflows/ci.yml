@@ -1,0 +1,78 @@
+name: apps-factory CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: test -z "$(gofmt -l *.go)"
+      - run: go vet ./...
+      - run: go test -race -cover ./...
+      - run: node --test website/app.test.js
+      - run: go build -o apps-factory .
+      - run: ./apps-factory verify --dir testdata/Probe --isolate --ci --json
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, tvos]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: go build -o apps-factory .
+      - name: Verify simulator runtime
+        run: |
+          if ! ./apps-factory doctor --dir testdata/Orbit --platform ${{ matrix.platform }}; then
+            if [ "${{ matrix.platform }}" = tvos ]; then
+              xcodebuild -downloadPlatform tvOS
+            else
+              xcodebuild -downloadPlatform iOS
+            fi
+          fi
+      - run: ./apps-factory verify --dir testdata/Orbit --scheme Orbit --platform ${{ matrix.platform }} --ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orbit-${{ matrix.platform }}
+          include-hidden-files: true
+          path: |
+            testdata/Orbit/.apps-factory/run-*/report.json
+            testdata/Orbit/.apps-factory/run-*/*.png
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check mobile and desktop layouts
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8080 --directory website --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --fail http://127.0.0.1:8080/ -o /dev/null
+          node testdata/site-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-previews
+          path: preview-*.png

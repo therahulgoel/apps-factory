@@ -1,0 +1,31 @@
+{
+  "apps": {
+    "ios-app": {
+      "dir": "./apps/ios",
+      "platform": "ios",
+      "scheme": "MyApp",
+      "bundle_id": "com.example.myapp",
+      "privacy_url": "https://example.com/privacy",
+      "metadata_file": "metadata.json",
+      "export_options": "ExportOptions-iOS.plist"
+    },
+    "tv-app": {
+      "dir": "./apps/tvos",
+      "platform": "tvos",
+      "scheme": "MyAppTV",
+      "bundle_id": "com.example.myapp.tv",
+      "privacy_url": "https://example.com/privacy",
+      "metadata_file": "metadata-tvos.json",
+      "export_options": "ExportOptions-tvOS.plist"
+    },
+    "mac-app": {
+      "dir": "./apps/macos",
+      "platform": "macos",
+      "scheme": "MyAppMac",
+      "bundle_id": "com.example.myapp.mac",
+      "privacy_url": "https://example.com/privacy",
+      "metadata_file": "metadata-macos.json",
+      "export_options": "ExportOptions-macOS.plist"
+    }
+  }
+}

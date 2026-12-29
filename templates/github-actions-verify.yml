@@ -1,0 +1,38 @@
+name: Verify iOS & Apple TV (tvOS)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Build apps-factory
+        run: go install github.com/therahulgoel/apps-factory@v1.0.0
+
+      - name: Verify all configured apps & run App Store preflight
+        run: apps-factory verify --dir . --all --preflight --ci
+
+      - name: Upload verification reports & screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apps-factory-reports
+          include-hidden-files: true
+          path: |
+            **/.apps-factory/run-*/report.json
+            **/.apps-factory/run-*/factory-report.md
+            **/.apps-factory/run-*/*.png
+            !**/worktree/**

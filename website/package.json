@@ -1,0 +1,11 @@
+{
+  "name": "apps-factory-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Documentation and end-to-end guide website for apps-factory CLI",
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "build": "node --test app.test.js",
+    "test": "node --test app.test.js"
+  }
+}
