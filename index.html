@@ -10,7 +10,7 @@
 <body id="top">
 <a class="skip" href="#start">Skip to setup</a>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="website/mark.svg" alt="" width="34" height="34">apps-factory</a>
-<nav aria-label="Guide"><a href="#why">Why</a><a href="#start">Start</a><a href="#architecture">Architecture</a><a href="#builder">Builder</a><a href="#delivery">Ship</a><a href="#showcase">Showcase</a><a href="#reference">Docs</a></nav>
+<nav aria-label="Guide"><a href="#why">Why</a><a href="#start">Start</a><a href="#architecture">Architecture</a><a href="#showcase">Showcase</a><a href="#builder">Builder</a><a href="#delivery">Ship</a><a href="#reference">Docs</a></nav>
 <a class="repo" href="https://github.com/therahulgoel/apps-factory">GitHub <span>↗</span></a></div></header>
 <main>
 <section class="wrap hero">
@@ -87,6 +87,39 @@ apps-factory doctor --all &amp;&amp;
 apps-factory verify --all --preflight --skip-sim --ci --json</pre></div>
 <p>Use <code>verify --app mobile</code> to rerun just the phone app. For a manifest containing only releasable apps on one team, preview with <code>apps-factory ship --all --testflight --bump</code>. Execution stops at the first failure. Earlier uploads remain in Apple’s system.</p></details>
 <details id="ci-guide"><summary>Use the checks in CI or with Codex</summary><p>Start with the <a href="https://github.com/therahulgoel/apps-factory/blob/main/templates/github-actions-verify.yml">macOS workflow template</a>. Use the CLI exit code to fail the job and <code>--ci</code> for a GitHub step summary. Keep release keys out of pull request jobs.</p><p>In your app repository, run <code>apps-factory agents</code> to create starter instructions if none exist. Ask Codex to verify the affected app, inspect the failing lines, patch it and rerun the same command. <a href="#compare">Try the report prompt</a>.</p></details>
+</div>
+</section>
+<section class="wrap block" id="showcase" aria-labelledby="showcase-title">
+<h2 id="showcase-title">Wall of Apps</h2>
+<p>Apps that use Apps Factory.</p>
+<ul class="app-wall">
+<!-- approved apps -->
+<li><a href="https://apps.apple.com/us/app/id6742179258"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/12/33/1e/12331e92-9321-f3fa-83af-8588afcfde82/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg"><span>Toddler Shapes - Kiddo Puzzle</span></a></li>
+<li><a href="https://apps.apple.com/us/app/id6821971704"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/36/ac/33/36ac3336-8e72-fd2d-109b-8e686447a742/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg"><span>Car Puzzle - Traffic Rescue</span></a></li>
+<li><a href="https://apps.apple.com/us/app/id6756431312"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/19/38/34/19383460-8462-a3eb-2b0e-869026bb9952/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg"><span>Phonics for Kids - Go Phonics</span></a></li>
+<li><a href="https://apps.apple.com/us/app/id6754695723"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/63/d1/39/63d13965-29d1-6bfb-0241-b379a40136d0/AppIcon-0-0-85-220-0-5-0-2x.png/100x100bb.png"><span>Break Reminder - Step Away</span></a></li>
+<li><a href="https://apps.apple.com/us/app/id6779729953"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/91/ef/90/91ef90b5-bb74-b43d-d9a7-0ce61e1440c6/AppIcon-0-0-85-220-0-5-0-2x.png/100x100bb.png"><span>Web to EPUB &amp; PDF - InkFlux</span></a></li>
+<li><a href="https://apps.apple.com/us/app/id6808904482"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1d/56/1c/1d561cf7-2dab-00af-67c2-32687d52405d/AppIcon-0-0-85-220-0-5-0-2x.png/100x100bb.png"><span>Brightness - MonitorGlow</span></a></li>
+<li><a href="https://apps.apple.com/us/app/id6791468380"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1d/f8/1d/1df81dbc-33ad-8bd3-3766-699729a9492e/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg"><span>Mantra Chanting - Japa Mala</span></a></li>
+<li><a href="https://apps.apple.com/us/app/id6774886246"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/11/53/4c1153b5-3e4b-7b04-c759-3df261f67907/AppIcon-0-1x_U007epad-0-1-85-220-0.png/100x100bb.jpg"><span>Focus Timer - GrowFocus</span></a></li>
+<!-- end approved apps -->
+<li class="sample-app"><a href="https://github.com/therahulgoel/apps-factory/tree/main/testdata/Orbit">
+<svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
+<rect width="60" height="60" rx="15" fill="#1c201e"/>
+<ellipse cx="30" cy="30" rx="24" ry="11" transform="rotate(-38 30 30)" fill="none" stroke="#fcf8ed" stroke-width="1.6"/>
+<circle cx="30" cy="30" r="9" fill="#ff7646"/><circle cx="46" cy="14" r="4" fill="#fcf8ed"/>
+</svg>
+<span>Orbit</span><small>Sample app</small></a></li>
+</ul>
+<div class="wall-submit">
+<h3>Add your app</h3>
+<form id="wall-form" class="wall-form">
+<input id="wall-id" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,18}" placeholder="Numeric App Store ID (e.g. 6774886246)" aria-label="Numeric App Store ID">
+<button type="submit">Submit on GitHub ↗</button>
+</form>
+<p id="wall-status" class="wall-status" role="status"></p>
+<div class="terminal"><pre id="wall-command">apps-factory apps wall submit --app "APP_ID" --confirm</pre><button data-copy="wall-command" aria-label="Copy submission command">Copy</button></div>
+<p>Enter your numeric App Store ID above to open a pre-filled public GitHub issue, run the CLI command with <code>gh</code>, or <a href="https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml">use the form</a> for a specific storefront. After approval, the app’s name, icon and store link appear here. Only submit apps you have permission to feature.</p>
 </div>
 </section>
 <section class="tinted" id="builder"><div class="wrap block">
@@ -204,39 +237,6 @@ apps-factory release --app mobile --version 1.0 --build 42</pre></div>
 }</pre></details></div>
 </div>
 <div class="handoff"><div><h3>Use both together</h3><p>Review the JSON for private data before sharing it. Paste only the fields you need with this prompt.</p></div><div><p id="prompt">Read this apps-factory report. Separate build failures, test failures, skipped checks and preflight warnings. Quote the evidence for each finding and suggest the next check. Flag anything the report can’t establish.</p><button data-copy="prompt">Copy prompt</button></div></div>
-</section>
-<section class="wrap block" id="showcase" aria-labelledby="showcase-title">
-<h2 id="showcase-title">Wall of Apps</h2>
-<p>Apps that use Apps Factory.</p>
-<ul class="app-wall">
-<!-- approved apps -->
-<li><a href="https://apps.apple.com/us/app/id6742179258"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/12/33/1e/12331e92-9321-f3fa-83af-8588afcfde82/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg"><span>Toddler Shapes - Kiddo Puzzle</span></a></li>
-<li><a href="https://apps.apple.com/us/app/id6821971704"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/36/ac/33/36ac3336-8e72-fd2d-109b-8e686447a742/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg"><span>Car Puzzle - Traffic Rescue</span></a></li>
-<li><a href="https://apps.apple.com/us/app/id6756431312"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/19/38/34/19383460-8462-a3eb-2b0e-869026bb9952/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg"><span>Phonics for Kids - Go Phonics</span></a></li>
-<li><a href="https://apps.apple.com/us/app/id6754695723"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/63/d1/39/63d13965-29d1-6bfb-0241-b379a40136d0/AppIcon-0-0-85-220-0-5-0-2x.png/100x100bb.png"><span>Break Reminder - Step Away</span></a></li>
-<li><a href="https://apps.apple.com/us/app/id6779729953"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/91/ef/90/91ef90b5-bb74-b43d-d9a7-0ce61e1440c6/AppIcon-0-0-85-220-0-5-0-2x.png/100x100bb.png"><span>Web to EPUB &amp; PDF - InkFlux</span></a></li>
-<li><a href="https://apps.apple.com/us/app/id6808904482"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1d/56/1c/1d561cf7-2dab-00af-67c2-32687d52405d/AppIcon-0-0-85-220-0-5-0-2x.png/100x100bb.png"><span>Brightness - MonitorGlow</span></a></li>
-<li><a href="https://apps.apple.com/us/app/id6791468380"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1d/f8/1d/1df81dbc-33ad-8bd3-3766-699729a9492e/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg"><span>Mantra Chanting - Japa Mala</span></a></li>
-<li><a href="https://apps.apple.com/us/app/id6774886246"><img loading="lazy" width="72" height="72" alt="" src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/11/53/4c1153b5-3e4b-7b04-c759-3df261f67907/AppIcon-0-1x_U007epad-0-1-85-220-0.png/100x100bb.jpg"><span>Focus Timer - GrowFocus</span></a></li>
-<!-- end approved apps -->
-<li class="sample-app"><a href="https://github.com/therahulgoel/apps-factory/tree/main/testdata/Orbit">
-<svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
-<rect width="60" height="60" rx="15" fill="#1c201e"/>
-<ellipse cx="30" cy="30" rx="24" ry="11" transform="rotate(-38 30 30)" fill="none" stroke="#fcf8ed" stroke-width="1.6"/>
-<circle cx="30" cy="30" r="9" fill="#ff7646"/><circle cx="46" cy="14" r="4" fill="#fcf8ed"/>
-</svg>
-<span>Orbit</span><small>Sample app</small></a></li>
-</ul>
-<div class="wall-submit">
-<h3>Add your app</h3>
-<form id="wall-form" class="wall-form">
-<input id="wall-id" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,18}" placeholder="Numeric App Store ID (e.g. 6774886246)" aria-label="Numeric App Store ID">
-<button type="submit">Submit on GitHub ↗</button>
-</form>
-<p id="wall-status" class="wall-status" role="status"></p>
-<div class="terminal"><pre id="wall-command">apps-factory apps wall submit --app "APP_ID" --confirm</pre><button data-copy="wall-command" aria-label="Copy submission command">Copy</button></div>
-<p>Enter your numeric App Store ID above to open a pre-filled public GitHub issue, run the CLI command with <code>gh</code>, or <a href="https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml">use the form</a> for a specific storefront. After approval, the app’s name, icon and store link appear here. Only submit apps you have permission to feature.</p>
-</div>
 </section>
 <section class="wrap block" id="reference"><div class="label">05 / REFERENCE</div><h2>From local builds to CI</h2>
 <details open id="manifest-guide"><summary>Which files do I need?</summary><p>For one app, point <code>--dir</code> at the folder containing a single workspace, project or Package.swift. If Xcode lists multiple schemes, pass <code>--scheme</code>. A Swift package runs on the Mac host.</p>
