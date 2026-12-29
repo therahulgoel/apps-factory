@@ -236,4 +236,9 @@ header nav{flex-wrap:wrap}
 @media(max-width:480px){header nav{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 6px}header nav a{padding-block:11px}}
 
 .wall-submit p a{color:#a93916;text-decoration:underline}
+.wall-form{display:flex;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.wall-form input{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.wall-form button{margin:0;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.wall-form button:hover{opacity:.92}
+.wall-status{min-height:1.2em;font-size:13px;color:var(--muted);margin:0 0 12px!important}
 .app-wall:has(img) .sample-app{display:none}

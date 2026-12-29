@@ -128,6 +128,25 @@ document.querySelectorAll('[data-copy]').forEach(button => {
   };
 });
 
+// Wall of Apps browser submission form (opens a pre-filled public GitHub issue)
+const wallForm = byId('wall-form');
+if (wallForm && typeof window !== 'undefined') {
+  wallForm.onsubmit = e => {
+    e.preventDefault();
+    const id = byId('wall-id').value.trim();
+    const status = byId('wall-status');
+    if (!/^[1-9][0-9]{0,18}$/.test(id)) {
+      if (status) status.textContent = 'Enter a numeric App Store ID (e.g. 6774886246).';
+      return;
+    }
+    const title = '[Showcase] App ' + id;
+    const body = 'Please review https://apps.apple.com/app/id' + id + ' for the Wall of Apps. I confirm that this app uses Apps Factory and I have permission to feature it.';
+    const url = 'https://github.com/therahulgoel/apps-factory/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+    if (status) status.textContent = 'Opening pre-filled GitHub issue for App ' + id + '…';
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+}
+
 // A bookmarked walkthrough should open even when it starts collapsed.
 function openWalkthrough() {
   const panel = byId(location.hash.slice(1));

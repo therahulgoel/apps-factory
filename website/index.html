@@ -41,7 +41,9 @@
 cd apps-factory &amp;&amp;
 mkdir -p "$HOME/.local/bin" &amp;&amp;
 go build -o "$HOME/.local/bin/apps-factory" . &amp;&amp;
-export PATH="$HOME/.local/bin:$PATH"</pre></div>
+export PATH="$HOME/.local/bin:$PATH"</pre>
+<div class="cap">Or install via Homebrew (HEAD)<button data-copy="install-brew">Copy</button></div><pre id="install-brew">brew tap therahulgoel/apps-factory https://github.com/therahulgoel/apps-factory.git &amp;&amp;
+brew install --HEAD therahulgoel/apps-factory/apps-factory</pre></div>
 </div>
 <h3>2. Choose your project</h3>
 <div class="tabs" role="group" aria-label="Choose project type">
@@ -226,8 +228,13 @@ apps-factory release --app mobile --version 1.0 --build 42</pre></div>
 </ul>
 <div class="wall-submit">
 <h3>Add your app</h3>
+<form id="wall-form" class="wall-form">
+<input id="wall-id" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,18}" placeholder="Numeric App Store ID (e.g. 6774886246)" aria-label="Numeric App Store ID">
+<button type="submit">Submit on GitHub ↗</button>
+</form>
+<p id="wall-status" class="wall-status" role="status"></p>
 <div class="terminal"><pre id="wall-command">apps-factory apps wall submit --app "APP_ID" --confirm</pre><button data-copy="wall-command" aria-label="Copy submission command">Copy</button></div>
-<p>Replace <code>APP_ID</code> with your numeric App Store ID. This uses GitHub CLI to open a public issue for review. You can also <a href="https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml">use the form</a> for a specific storefront. After approval, the app’s name, icon and store link appear here. Only submit apps you have permission to feature.</p>
+<p>Enter your numeric App Store ID above to open a pre-filled public GitHub issue, run the CLI command with <code>gh</code>, or <a href="https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml">use the form</a> for a specific storefront. After approval, the app’s name, icon and store link appear here. Only submit apps you have permission to feature.</p>
 </div>
 </section>
 <section class="wrap block" id="reference"><div class="label">05 / REFERENCE</div><h2>From local builds to CI</h2>
