@@ -18,6 +18,8 @@ jobs:
           cache: false
       - run: test -z "$(gofmt -l *.go)"
       - run: go vet ./...
+      - run: ruby -c Formula/apps-factory.rb
+      - run: plutil -lint templates/ExportOptions.plist
       - run: go test -race -cover ./...
       - run: node website/build.js --check
       - run: node --test website/app.test.js

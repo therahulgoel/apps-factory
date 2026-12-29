@@ -14,6 +14,8 @@ import (
 // ShipOptions configures a TestFlight / App Store release run (dry-run by default).
 type ShipOptions struct {
 	BundleID, TeamID string
+	Wait, Provision  bool
+	Number           string
 	Strict           bool
 	Dir              string
 	Platform         string
@@ -31,6 +33,10 @@ type ShipOptions struct {
 
 // ShipPlan summarizes the gated verify -> preflight -> bump -> archive -> export -> upload flow.
 type ShipPlan struct {
+	App        string   `json:"app,omitempty"`
+	Number     string   `json:"build,omitempty"`
+	Version    string   `json:"version,omitempty"`
+	Processing string   `json:"processing_state,omitempty"`
 	Schema     string   `json:"schema_version"`
 	Error      string   `json:"error,omitempty"`
 	Dir        string   `json:"dir"`
@@ -102,7 +108,19 @@ func RunShip(o ShipOptions) (p ShipPlan, err error) {
 			return p, errors.New("unexpected export destination; upload requires --upload")
 		}
 	}
-	p.Steps = []string{"Verify build and tests", "Run offline preflight", "Check Release build settings and signing team"}
+	if o.Upload {
+		if o.BundleID == "" || o.TeamID == "" {
+			return p, errors.New("upload requires manifest bundle_id and team_id")
+		}
+		if options["method"] != "app-store-connect" && options["method"] != "app-store" {
+			return p, errors.New("upload requires an App Store Connect export method")
+		}
+	}
+	p.Steps = []string{"Check Release build settings and signing team"}
+	if o.Upload {
+		p.Steps = append(p.Steps, "Validate API access and check uploaded build numbers")
+	}
+	p.Steps = append(p.Steps, "Verify build and tests", "Run offline preflight")
 	if !o.NoBump {
 		p.Steps = append(p.Steps, "Increment CURRENT_PROJECT_VERSION on this archive only")
 	}
@@ -112,32 +130,33 @@ func RunShip(o ShipOptions) (p ShipPlan, err error) {
 	} else if export {
 		p.Steps = append(p.Steps, "Export locally using "+plist)
 	}
+	if o.Number != "" {
+		if !buildPattern.MatchString(o.Number) || !o.NoBump {
+			return p, errors.New("choose a numeric --build or --bump")
+		}
+		p.Steps = append(p.Steps, "Use archive build "+o.Number)
+	}
+	if o.Wait && !o.Upload {
+		return p, errors.New("--wait requires --upload")
+	}
+	if o.Wait {
+		p.Steps = append(p.Steps, "Wait for Apple processing")
+	}
+	if o.Provision {
+		p.Steps = append(p.Steps, "Allow Xcode provisioning updates")
+	}
 	if !o.Execute {
 		p.Success = true
 		return p, nil
 	}
 	var auth []string
+	var client *connectClient
 	if o.Upload {
-		if options["method"] != "app-store-connect" && options["method"] != "app-store" {
-			return p, errors.New("upload requires an App Store Connect export method")
+		client, e = credentials(o.APIKey, o.APIIssuer)
+		if e != nil {
+			return p, e
 		}
-		if o.APIKey == "" {
-			o.APIKey = os.Getenv("ASC_API_KEY_ID")
-		}
-		if o.APIIssuer == "" {
-			o.APIIssuer = os.Getenv("ASC_API_ISSUER_ID")
-		}
-		path := os.Getenv("ASC_API_KEY_PATH")
-		if o.APIKey == "" || o.APIIssuer == "" || !filepath.IsAbs(path) {
-			return p, errors.New("upload requires ASC_API_KEY_ID, ASC_API_ISSUER_ID and absolute ASC_API_KEY_PATH")
-		}
-		if st, e := os.Stat(path); e != nil || !st.Mode().IsRegular() || st.Size() == 0 {
-			return p, errors.New("missing or empty private key file")
-		}
-		auth = []string{"-authenticationKeyPath", path, "-authenticationKeyID", o.APIKey, "-authenticationKeyIssuerID", o.APIIssuer}
-		if o.BundleID == "" || o.TeamID == "" {
-			return p, errors.New("upload requires manifest bundle_id and team_id")
-		}
+		auth = []string{"-authenticationKeyPath", client.path, "-authenticationKeyID", client.keyID, "-authenticationKeyIssuerID", client.issuer}
 	}
 	if _, e := output(root, "git", "rev-parse", "--show-toplevel"); e == nil {
 		b, e := output(root, "git", "status", "--porcelain", "--untracked-files=normal", "--", ".", ":(exclude).apps-factory")
@@ -151,36 +170,67 @@ func RunShip(o ShipOptions) (p ShipPlan, err error) {
 		return p, errors.New("upload requires a clean Git checkout")
 	}
 	args := BuildArchiveArgs(info, o.Platform, p.Scheme, "")
-	b, e := output(root, "xcodebuild", append(args[:6:6], "-configuration", "Release", "-showBuildSettings", "-json")...)
+	rows, e := settingsFor(root, append(args[:6:6], "-configuration", "Release", "-showBuildSettings", "-json"))
 	if e != nil {
-		return p, e
-	}
-	var rows []struct {
-		Settings map[string]string `json:"buildSettings"`
-	}
-	if e = json.Unmarshal(b, &rows); e != nil {
 		return p, e
 	}
 	var settings map[string]string
 	for _, row := range rows {
-		if row.Settings["PRODUCT_TYPE"] == "com.apple.product-type.application" {
+		if row["PRODUCT_TYPE"] == "com.apple.product-type.application" {
 			if settings != nil {
 				return p, errors.New("multiple application targets in scheme")
 			}
-			settings = row.Settings
+			settings = row
 		}
 	}
 	id, team := settings["PRODUCT_BUNDLE_IDENTIFIER"], settings["DEVELOPMENT_TEAM"]
 	if id == "" || team == "" || o.BundleID != "" && id != o.BundleID || o.TeamID != "" && team != o.TeamID || options["teamID"] != nil && options["teamID"] != team {
 		return p, errors.New("missing or mismatched Release bundle identifier or team")
 	}
-	var versionOverride string
+	p.Version = settings["MARKETING_VERSION"]
+	p.Number = settings["CURRENT_PROJECT_VERSION"]
+	if o.Number != "" {
+		p.Number = o.Number
+	}
+	var existing []appleBuild
+	if o.Upload {
+		if p.Version == "" || p.Number == "" {
+			return p, errors.New("set MARKETING_VERSION and CURRENT_PROJECT_VERSION before uploading")
+		}
+		if e = client.selectApp(AppConfig{Platform: o.Platform, BundleID: id}); e != nil {
+			return p, e
+		}
+		existing, e = client.builds("", "", false)
+		if e != nil {
+			return p, e
+		}
+	}
 	if !o.NoBump {
-		n, e := strconv.ParseUint(settings["CURRENT_PROJECT_VERSION"], 10, 31)
+		n, e := strconv.ParseUint(p.Number, 10, 31)
 		if e != nil {
 			return p, errors.New("--bump requires integer CURRENT_PROJECT_VERSION")
 		}
-		versionOverride = strconv.FormatUint(n+1, 10)
+		for _, b := range existing {
+			v, e := strconv.ParseUint(b.Number, 10, 31)
+			if e != nil {
+				return p, errors.New("noninteger build history. Choose --build explicitly")
+			}
+			if v > n {
+				n = v
+			}
+		}
+		p.Number = strconv.FormatUint(n+1, 10)
+	}
+	if o.Upload {
+		for _, b := range existing {
+			if b.Number == p.Number && (b.Version == p.Version || o.Platform == "macos") {
+				return p, fmt.Errorf("build %s already uploaded. Use --bump or --build", p.Number)
+			}
+		}
+	}
+	versionOverride := ""
+	if !o.NoBump || o.Number != "" {
+		versionOverride = p.Number
 	}
 	report, e := RunVerify(VerifyOptions{Dir: root, Platform: o.Platform, Scheme: p.Scheme, SkipSim: true, Preflight: true, Strict: o.Strict, Metadata: o.MetadataFile, PrivacyURL: o.PrivacyURL})
 	if e != nil {
@@ -210,6 +260,10 @@ func RunShip(o ShipOptions) (p ShipPlan, err error) {
 	p.Archive = filepath.Join(art, "App.xcarchive")
 	args = BuildArchiveArgs(info, o.Platform, p.Scheme, p.Archive)
 	args = append(args, "-configuration", "Release", "-derivedDataPath", filepath.Join(art, "DerivedData"))
+	if o.Provision {
+		args = append(args, "-allowProvisioningUpdates")
+		args = append(args, auth...)
+	}
 	if versionOverride != "" {
 		args = append(args, "CURRENT_PROJECT_VERSION="+versionOverride)
 	}
@@ -225,7 +279,7 @@ func RunShip(o ShipOptions) (p ShipPlan, err error) {
 	if e = json.Unmarshal(rawProps, &props); e != nil {
 		return p, e
 	}
-	if props["CFBundleIdentifier"] != id || props["Team"] != team || versionOverride != "" && props["CFBundleVersion"] != versionOverride {
+	if props["CFBundleIdentifier"] != id || props["Team"] != team || (versionOverride != "" || o.Upload) && props["CFBundleVersion"] != p.Number || o.Upload && props["CFBundleShortVersionString"] != p.Version {
 		return p, errors.New("archive identity, team or version mismatch")
 	}
 	if export {
@@ -248,6 +302,9 @@ func RunShip(o ShipOptions) (p ShipPlan, err error) {
 		}
 		p.ExportPath = filepath.Join(art, "export")
 		args = []string{"-exportArchive", "-archivePath", p.Archive, "-exportOptionsPlist", copyPath, "-exportPath", p.ExportPath}
+		if o.Provision {
+			args = append(args, "-allowProvisioningUpdates")
+		}
 		if e = runLogged(root, log, "xcodebuild", append(args, auth...)...); e != nil {
 			return p, e
 		}
@@ -267,6 +324,13 @@ func RunShip(o ShipOptions) (p ShipPlan, err error) {
 			}
 		}
 		p.Uploaded = o.Upload
+		if o.Upload && o.Wait {
+			b, e := client.status(p.Version, p.Number, true)
+			p.Processing = b.State
+			if e != nil {
+				return p, fmt.Errorf("uploaded %s (%s), do not retry upload. Check status: %w", p.Version, p.Number, e)
+			}
+		}
 	}
 	p.Success = true
 	return p, nil

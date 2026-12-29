@@ -2,6 +2,23 @@
 
 A local Go CLI for Xcode projects, workspaces and Swift packages. Verify Apple apps, inspect compact diagnostics, check submission metadata and prepare signed releases. [Release checklist](PLAN.md) · [MIT license](LICENSE) · [Changes](CHANGELOG.md)
 
+[Developer guide](https://therahulgoel.github.io/apps-factory/) · [Apple release runbook](docs/release.md) · [Research and measurements](docs/research.md) · [Agent instructions](AGENTS.md)
+
+## Choose a starting point
+
+| Goal | Command |
+|---|---|
+| Compile the included sample from this checkout | `apps-factory verify --dir testdata/Orbit --skip-tests --skip-sim --preflight` |
+| Find existing Apple projects | `apps-factory init --discover` |
+| Check all apps | `apps-factory doctor --all` |
+| Set up agent instructions | `apps-factory agents` |
+| Capture sample screens | `apps-factory screenshots --dir testdata/Orbit --plan screens.json` |
+| Check team key access | `apps-factory auth --app mobile` |
+| Preview a TestFlight upload | `apps-factory ship --app mobile --testflight --bump --wait` |
+| Look up the latest build | `apps-factory status --app mobile` |
+
+Replace mobile with an app key from your manifest. Upload, distribution, listing sync, review submission and manual release are separate operations. All are previews unless you add --execute. Apple write paths have been exercised with test doubles. Validate on a test app before relying on production delivery.
+
 ## Install from this checkout
 
 Use macOS, Go 1.22+ and full Xcode selected with its command line tools. Install the simulator runtime for your target in Xcode. Git is needed for isolation. Start in the apps-factory source directory.
@@ -14,6 +31,8 @@ apps-factory version
 ```
 
 Add the PATH line to your shell profile for future sessions. Open website/index.html for the offline guide and command builder.
+
+The [Homebrew formula](Formula/apps-factory.rb) builds HEAD from the repository. After the formula lands on main, use `brew tap therahulgoel/apps-factory https://github.com/therahulgoel/apps-factory.git` followed by `brew install --HEAD therahulgoel/apps-factory/apps-factory`. This is a source build, not a published stable bottle. Optional Fastlane features include XCUITest screenshots, framing, listing sync and review submission.
 
 ## First verification
 
@@ -39,10 +58,10 @@ Use --udid for an exact device. --all-devices captures screenshots on matching s
 ## Existing monorepos
 
 ```sh
-apps-factory init
-# Edit apps-factory.json with real app directories and shared schemes.
+apps-factory init --discover
+# Review apps-factory.json and use a real app key from the next command.
 apps-factory apps
-apps-factory verify --app ios-app --isolate
+apps-factory verify --app Orbit-ios --isolate
 apps-factory verify --all --preflight --ci --json
 ```
 
@@ -67,19 +86,11 @@ Copy metadata.example.json and replace the sample fields. Strict checks require 
 
 ## Release from a trusted checkout
 
-Choose a single shared application scheme with Release signing configured. Commit changes. The dry run describes the intended operations. Actual verification and signing checks happen with --execute.
+Read [the release runbook](docs/release.md) for credentials, signing, optional provisioning updates and exact commands. For a local archive with optional export, run `apps-factory ship --app mobile --execute`. Add --testflight only to transmit a build. With an upload, --bump checks Apple’s visible build history and overrides the version for this archive. Use --wait to follow processing. Check status before retrying an upload.
 
-```sh
-apps-factory ship --app ios-app
-apps-factory ship --app ios-app --execute
-```
+- distribute assigns an existing processed build to a named TestFlight group.
+- sync stages localized metadata, release notes and reviewed screenshots via Fastlane.
+- submit requests review for an exact build via Fastlane with automatic release disabled.
+- release only requests publication for an approved version tied to that exact build.
 
-Without an export plist the second command creates a signed archive only. Supply --export-options ExportOptions.plist for a local export, or put ExportOptions.plist in the app directory. Xcode's export method must match your distribution choice. A plist requesting upload is rejected unless --upload is present. Build numbers are preserved by default. --bump overrides an integer CURRENT_PROJECT_VERSION for that archive only. Persist the next version yourself before another release.
-
-For TestFlight set the app's bundle_id and team_id in the manifest, configure an App Store Connect export plist and provide ASC_API_KEY_ID, ASC_API_ISSUER_ID and an absolute ASC_API_KEY_PATH to a private .p8 outside the checkout. Run doctor --release in the app directory to check common prerequisites. Only when ready to transmit the build, run the following.
-
-```sh
-apps-factory ship --app ios-app --execute --export-options ExportOptions.plist --upload
-```
-
-Confirm processing and build identity in App Store Connect. This does not submit an app for review. See [security notes](SECURITY.md) and [contributor checks](CONTRIBUTING.md).
+See [security notes](SECURITY.md), [contributor checks](CONTRIBUTING.md) and [the open release checks](PLAN.md).

@@ -25,7 +25,7 @@ func fixture(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
 	app := filepath.Join(root, "apps", "One")
-	file(t, filepath.Join(root, "apps-factory.json"), `{"apps":{"one":{"dir":"apps/One","scheme":"One","metadata_file":"meta.json","platform":"ios"},"bad":{"dir":"missing","platform":"tvos"}}}`)
+	file(t, filepath.Join(root, "apps-factory.json"), `{"apps":{"one":{"dir":"apps/One","scheme":"One","bundle_id":"dev.one","team_id":"TEAM","metadata_file":"meta.json","platform":"ios"},"bad":{"dir":"missing","platform":"tvos"}}}`)
 	file(t, filepath.Join(app, "One.xcodeproj", "project.pbxproj"), "")
 	file(t, filepath.Join(app, "meta.json"), `{"title":"One"}`)
 	file(t, filepath.Join(app, "Info.plist"), `<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>`)
@@ -38,6 +38,7 @@ func fixture(t *testing.T) string {
 echo "$*" >> "$TRACE"
 case "$2" in
 list) echo '{"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-18-2":[{"name":"Phone","udid":"A","state":"Shutdown"}],"com.apple.CoreSimulator.SimRuntime.tvOS-17-1":[{"name":"TV","udid":"T"}]}}';;
+ui) echo light;;
 io) cp "$PNG" "$5";;
 esac
 `)
@@ -48,7 +49,7 @@ echo "$*" >> "$TRACE"
 case "$*" in
 *-version*) echo Xcode;exit;;
 *-list*) echo '{"project":{"schemes":["One"]},"workspace":{"schemes":["One","Two"]}}';exit;;
-*-showBuildSettings*) echo '[{"buildSettings":{"PRODUCT_TYPE":"com.apple.product-type.application","PRODUCT_BUNDLE_IDENTIFIER":"dev.one","DEVELOPMENT_TEAM":"TEAM","CURRENT_PROJECT_VERSION":"10"}}]';exit;;
+*-showBuildSettings*) echo '[{"buildSettings":{"PRODUCT_TYPE":"com.apple.product-type.application","PRODUCT_BUNDLE_IDENTIFIER":"dev.one","DEVELOPMENT_TEAM":"TEAM","CURRENT_PROJECT_VERSION":"10","MARKETING_VERSION":"1.0","SUPPORTED_PLATFORMS":"iphoneos iphonesimulator appletvos"}}]';exit;;
 esac
 if [ "$1" = -project ];then test -d "$2";fi
 while [ $# -gt 0 ]; do
@@ -66,7 +67,7 @@ fi
 if [ -n "$archive" ];then
  test "$FAIL" != archive
  mkdir -p "$archive"
- echo '<plist><dict><key>CreationDate</key><date>2026-01-01T12:00:00Z</date><key>ApplicationProperties</key><dict><key>Team</key><string>TEAM</string><key>CFBundleIdentifier</key><string>dev.one</string><key>CFBundleVersion</key><string>11</string></dict></dict></plist>' > "$archive/Info.plist"
+ echo '<plist><dict><key>CreationDate</key><date>2026-01-01T12:00:00Z</date><key>ApplicationProperties</key><dict><key>Team</key><string>TEAM</string><key>CFBundleIdentifier</key><string>dev.one</string><key>CFBundleShortVersionString</key><string>1.0</string><key>CFBundleVersion</key><string>11</string></dict></dict></plist>' > "$archive/Info.plist"
  exit
 fi
 case "$FAIL" in
@@ -226,6 +227,10 @@ func TestShipExecution(t *testing.T) {
 	t.Setenv("ASC_API_KEY_ID", "fake")
 	t.Setenv("ASC_API_ISSUER_ID", "fake")
 	t.Setenv("ASC_API_KEY_PATH", plist)
+	if _, e := RunShip(o); e == nil {
+		t.Fatal("malformed key accepted")
+	}
+	mockApple(t)
 	p, e := RunShip(o)
 	if e != nil || !p.Uploaded {
 		t.Fatal(p, e)

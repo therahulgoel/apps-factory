@@ -34,6 +34,7 @@ type Sim struct {
 
 // VerifyOptions configures a verify run.
 type VerifyOptions struct {
+	Shots                                                 shotOptions
 	App, Device, UDID, OS, Metadata, PrivacyURL, BundleID string
 	Preflight, Strict                                     bool
 	Dir                                                   string
@@ -351,6 +352,9 @@ func RunVerify(o VerifyOptions) (r VerifyReport, err error) {
 	if info.Kind == "none" {
 		return r, errors.New("no Xcode project, workspace or Package.swift found")
 	}
+	if info.Kind == "spm" && o.Shots.Locale != "" {
+		return r, errors.New("screenshots requires an Xcode application")
+	}
 	if info.Kind == "spm" {
 		if r.Platform != "" && r.Platform != "macos" {
 			return r, errors.New("Swift packages run on the macOS host. Use --platform macos or an Xcode project")
@@ -437,13 +441,13 @@ func RunVerify(o VerifyOptions) (r VerifyReport, err error) {
 	}
 	if r.BuildOK && !o.SkipSim {
 		for _, s := range sims {
-			path, e := capture(derived, art, s, o.BundleID)
+			paths, e := capture(derived, art, s, o.BundleID, work, o.Shots)
 			if e != nil {
 				return r, e
 			}
-			r.ScreenshotPaths = append(r.ScreenshotPaths, path)
+			r.ScreenshotPaths = append(r.ScreenshotPaths, paths...)
 			if r.ScreenshotPath == "" {
-				r.ScreenshotPath = path
+				r.ScreenshotPath = paths[0]
 			}
 		}
 	}

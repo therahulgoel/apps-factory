@@ -69,6 +69,9 @@ func (c *FactoryConfig) SortedAppNames() []string {
 
 // InitFactoryFiles creates a starter apps-factory.json (and metadata.example.json) in dir.
 func InitFactoryFiles(dir string, force bool) (string, error) {
+	return initialize(dir, force, nil)
+}
+func initialize(dir string, force bool, discovered *FactoryConfig) (string, error) {
 	absDir, err := filepath.Abs(dir)
 	if err != nil {
 		return "", err
@@ -94,6 +97,9 @@ func InitFactoryFiles(dir string, force bool) (string, error) {
 				Platform: "tvos",
 			},
 		},
+	}
+	if discovered != nil {
+		sample = *discovered
 	}
 	b, err := json.MarshalIndent(sample, "", "  ")
 	if err != nil {

@@ -55,7 +55,20 @@ test('command generation respects hidden options and shell quotes', () => {
   assert.equal(preview(),"apps-factory verify --device='iPhone 16' --os=latest");
   nodes.platform.value='macos';
   assert.equal(preview(),'apps-factory verify --platform=macos');
-  for (const key of ['existing','new','multi','package']) {
+  context.selectPreset('shots');
+  assert.match(preview(), /screenshots --locale=en-US --appearance='light,dark' --store/);
+  context.selectPreset('discover');
+  assert.equal(preview(),'apps-factory init --discover');
+  context.selectPreset('reset');
+  nodes.cmd.value='submit';
+  assert.match(preview(), /^Enter /);
+  nodes.app.value='mobile';nodes.version.value='1.0';nodes.build.value='42';
+  assert.equal(preview(),'apps-factory submit --app=mobile --version=1.0 --build=42');
+  for (const cmd of ['release','sync','ship','distribute']) {
+    nodes.cmd.value=cmd; nodes.group.value='QA';
+    assert.doesNotMatch(preview(),/--execute/);
+  }
+  for (const key of ['sample','existing','new','multi','package']) {
     context.chooseFlow(key);
     assert.match(nodes.quick.textContent,/apps-factory verify/);
   }
@@ -68,4 +81,15 @@ test('maintainer links and observed example are accessible without scripts', () 
   assert.equal(report.tests,'skipped');
   assert.equal(report.preflight.warnings,2);
   assert.equal(report.success,true);
+});
+test('developer guide matches the Orbit fixture and covers every CLI command', () => {
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname,'../testdata/Orbit/screens.json'),'utf8'));
+  assert.deepEqual(JSON.parse(html.match(/id="screen-data">([^<]+)/)[1]),fixture);
+  const usage = fs.readFileSync(path.join(__dirname,'../main.go'),'utf8').split('const usage = `')[1].split('`')[0];
+  for (const [,command] of usage.matchAll(/^  (\w+)\s+/gm)) {
+    assert.ok(html.includes('apps-factory '+command) || html.includes('>'+command+'</option>'),command);
+  }
+  for (const [,example] of html.matchAll(/<pre[^>]*>([^<]*)<\/pre>/g)) assert.doesNotMatch(example,/--execute/);
+  assert.match(html,/id="architecture"/);
+  assert.match(html,/id="why"/);
 });

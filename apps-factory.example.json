@@ -7,7 +7,8 @@
       "bundle_id": "com.example.myapp",
       "privacy_url": "https://example.com/privacy",
       "metadata_file": "metadata.json",
-      "export_options": "ExportOptions-iOS.plist"
+      "export_options": "ExportOptions-iOS.plist",
+      "team_id": "YOURTEAMID"
     },
     "tv-app": {
       "dir": "./apps/tvos",
@@ -16,7 +17,8 @@
       "bundle_id": "com.example.myapp.tv",
       "privacy_url": "https://example.com/privacy",
       "metadata_file": "metadata-tvos.json",
-      "export_options": "ExportOptions-tvOS.plist"
+      "export_options": "ExportOptions-tvOS.plist",
+      "team_id": "YOURTEAMID"
     },
     "mac-app": {
       "dir": "./apps/macos",
@@ -25,7 +27,8 @@
       "bundle_id": "com.example.myapp.mac",
       "privacy_url": "https://example.com/privacy",
       "metadata_file": "metadata-macos.json",
-      "export_options": "ExportOptions-macOS.plist"
+      "export_options": "ExportOptions-macOS.plist",
+      "team_id": "YOURTEAMID"
     }
   }
 }

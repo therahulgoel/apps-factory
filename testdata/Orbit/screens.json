@@ -1,0 +1,6 @@
+{
+  "screens": [
+    {"name": "home"},
+    {"name": "stats", "args": ["-ShowStats"]}
+  ]
+}

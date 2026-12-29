@@ -41,12 +41,24 @@ func output(dir, name string, args ...string) ([]byte, error) {
 }
 
 func runLogged(dir, logPath, name string, args ...string) error {
+	return runLoggedEnv(dir, logPath, nil, name, args...)
+}
+func runLoggedEnv(dir, logPath string, env []string, name string, args ...string) error {
 	f, e := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
 	if e != nil {
 		return e
 	}
 	cmd := command(name, args...)
 	cmd.Dir = dir
+	if len(env) > 0 {
+		for _, val := range cmd.Environ() {
+			if strings.HasPrefix(val, "DELIVER_") || strings.HasPrefix(val, "PILOT_") || strings.HasPrefix(val, "APPS_FACTORY_STORE_PARAMS=") {
+				continue
+			}
+			cmd.Env = append(cmd.Env, val)
+		}
+		cmd.Env = append(cmd.Env, env...)
+	}
 	cmd.Stdout = f
 	cmd.Stderr = f
 	e = cmd.Run()
@@ -115,7 +127,7 @@ func readPlist(path string) (map[string]any, error) {
 	return v, e
 }
 
-func validateDoctor(dir, platform string, release bool) map[string]string {
+func validateDoctor(dir, platform string, release bool, export string) map[string]string {
 	checks := map[string]string{}
 	for _, name := range []string{"swift", "git", "xcodebuild", "xcrun", "plutil"} {
 		if _, e := exec.LookPath(name); e != nil {
@@ -142,7 +154,10 @@ func validateDoctor(dir, platform string, release bool) map[string]string {
 		}
 	}
 	if release {
-		if _, e := readPlist(filepath.Join(dir, "ExportOptions.plist")); e != nil {
+		if export == "" {
+			export = "ExportOptions.plist"
+		}
+		if _, e := readPlist(ResolveAppPath(dir, export)); e != nil {
 			checks["export"] = "Check ExportOptions.plist"
 		}
 		keyPath := os.Getenv("ASC_API_KEY_PATH")

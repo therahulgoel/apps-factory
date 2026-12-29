@@ -18,6 +18,16 @@ mkdir -p simulator-results
 cp "$shot" "simulator-results/$platform.png"
 cp "$work/pass.json" simulator-results/
 swift testdata/check-screenshot.swift "$shot"
+./apps-factory screenshots --dir "$work/Orbit" --scheme Orbit --platform "$platform" --plan screens.json --delay 3s --json > simulator-results/screens.json
+python3 - "$platform" <<'PYTHON'
+import json, pathlib, shutil, sys
+r = json.load(open("simulator-results/screens.json"))
+assert r["success"] and len(r["screenshot_paths"]) == 2, r
+home, stats = map(pathlib.Path, r["screenshot_paths"])
+assert home.read_bytes() != stats.read_bytes(), "Both Orbit screens were identical"
+for name, source in [("home", home), ("stats", stats)]:
+    shutil.copyfile(source, f"simulator-results/{sys.argv[1]}-{name}.png")
+PYTHON
 # Exercise a real failure without changing the checkout or uploading a failed CI summary.
 sed -i '' 's/dev.appsfactory.Orbit/dev.appsfactory.IntentionalMismatch/' "$work/Orbit/OrbitTests.swift"
 if ./apps-factory "${args[@]}" --skip-sim > simulator-results/failure.json; then

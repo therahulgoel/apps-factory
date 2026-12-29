@@ -24,7 +24,7 @@ jobs:
           mkdir -p dist
           for arch in arm64 amd64; do
             CGO_ENABLED=0 GOARCH="$arch" go build -trimpath -o apps-factory .
-            tar -czf "dist/apps-factory-darwin-$arch.tar.gz" apps-factory LICENSE README.md
+            COPYFILE_DISABLE=1 tar -czf "dist/apps-factory-darwin-$arch.tar.gz" apps-factory LICENSE README.md CHANGELOG.md SECURITY.md PLAN.md docs templates apps-factory.example.json scripts testdata/Orbit
           done
           cd dist
           shasum -a 256 *.tar.gz > SHA256SUMS
