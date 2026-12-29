@@ -15,3 +15,5 @@ xcuserdata/
 .env.*
 coverage.out
 node_modules/
+
+/simulator-results/

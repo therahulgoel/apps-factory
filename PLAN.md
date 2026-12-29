@@ -10,7 +10,8 @@
 - [ ] Exercise a real shared scheme with passing and failing XCTest targets on both simulators. Confirm the screenshots show the app.
 - [ ] Archive and export signed iOS and tvOS apps. Verify team, bundle, build number and distribution profiles.
 - [ ] Confirm a permitted TestFlight upload with a test app and check processing and build identity in App Store Connect.
-- [ ] Review release checksums and install both CPU builds on suitable machines before publishing.
+- [x] Verify both local package checksums and launch the extracted Apple Silicon binary.
+- [ ] Run the Intel binary on a compatible Mac and recheck the final release checksums before publishing.
 
 ## Later
 

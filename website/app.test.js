@@ -9,7 +9,7 @@ test('local links, anchors, ids and examples', () => {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
   for (const [,src] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-    if (src.startsWith('https:') || src==='#') continue;
+    if (src.startsWith('mailto:') || src.startsWith('https:') || src==='#') continue;
     assert.ok(src.startsWith('#') ? ids.includes(src.substring(1)) : fs.existsSync(path.join(__dirname, src)), src);
   }
   for (const [,id] of html.matchAll(/data-copy="([^"]+)"/g)) assert.ok(ids.includes(id));
@@ -43,8 +43,29 @@ test('command generation respects hidden options and shell quotes', () => {
   assert.doesNotMatch(preview(),/--all|--execute|--upload/);
   nodes.cmd.value='detect';
   assert.equal(preview(),'apps-factory detect --json');
+  context.selectPreset('ci');
+  assert.equal(preview(),'apps-factory verify --all --skip-sim --preflight --ci --json');
+  context.selectPreset('local');
+  assert.equal(preview(),'apps-factory verify --skip-tests --skip-sim');
+  context.selectPreset('plan');
+  assert.equal(preview(),'apps-factory ship');
+  context.selectPreset('reset');
+  nodes.device.value='iPhone 16';
+  nodes.os.value='latest';
+  assert.equal(preview(),"apps-factory verify --device='iPhone 16' --os=latest");
+  nodes.platform.value='macos';
+  assert.equal(preview(),'apps-factory verify --platform=macos');
   for (const key of ['existing','new','multi','package']) {
     context.chooseFlow(key);
     assert.match(nodes.quick.textContent,/apps-factory verify/);
   }
+});
+test('maintainer links and observed example are accessible without scripts', () => {
+  for (const link of ['https://www.linkedin.com/in/therahulgoel/','https://x.com/therahulgoel','mailto:therahulgoel@gmail.com']) {
+    assert.ok(html.includes('href="' + link + '"'));
+  }
+  const report = JSON.parse(html.match(/id="excerpt">([^<]+)/)[1]);
+  assert.equal(report.tests,'skipped');
+  assert.equal(report.preflight.warnings,2);
+  assert.equal(report.success,true);
 });

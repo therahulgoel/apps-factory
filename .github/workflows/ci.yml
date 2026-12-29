@@ -19,6 +19,7 @@ jobs:
       - run: test -z "$(gofmt -l *.go)"
       - run: go vet ./...
       - run: go test -race -cover ./...
+      - run: node website/build.js --check
       - run: node --test website/app.test.js
       - run: go build -o apps-factory .
       - run: ./apps-factory verify --dir testdata/Probe --isolate --ci --json
@@ -45,15 +46,13 @@ jobs:
               xcodebuild -downloadPlatform iOS
             fi
           fi
-      - run: ./apps-factory verify --dir testdata/Orbit --scheme Orbit --platform ${{ matrix.platform }} --ci
+      - name: Verify a real XCTest pass, app screenshot and expected assertion failure
+        run: bash testdata/check-simulator.sh ${{ matrix.platform }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: orbit-${{ matrix.platform }}
-          include-hidden-files: true
-          path: |
-            testdata/Orbit/.apps-factory/run-*/report.json
-            testdata/Orbit/.apps-factory/run-*/*.png
+          path: simulator-results/
   website:
     runs-on: ubuntu-latest
     timeout-minutes: 10
