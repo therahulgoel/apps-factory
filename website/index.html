@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>apps-factory — Build, test and ship Apple apps</title>
-<meta name="description" content="Check multiple Xcode projects, capture simulator screens and send a signed build to TestFlight. Get a local CLI, guided setup and copyable commands.">
+<title>Apps Factory — One command to check every app you maintain</title>
+<meta name="description" content="A local software factory for independent developers. Discover projects, run tests, capture screenshots and coordinate releases across your Apple apps.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
 </head>
 <body id="top">
@@ -13,18 +13,19 @@
 <a class="repo" href="https://github.com/therahulgoel/apps-factory">GitHub <span>↗</span></a></div></header>
 <main>
 <section class="wrap hero">
-<div><div class="eyebrow"><i></i> LOCAL CLI &nbsp; / &nbsp; V1 RELEASE CANDIDATE</div>
-<h1>Build locally<span>.</span><br>Ship to TestFlight.</h1>
-<p class="intro">Test one app or a whole folder of Xcode projects. Capture screens, inspect failures and choose exactly which build to upload.</p>
+<div><div class="eyebrow"><i></i> LOCAL SOFTWARE FACTORY FOR INDEPENDENT DEVELOPERS</div>
+<h1>One command to check every app you maintain<span>.</span></h1>
+<p class="intro">Discover projects, run tests, capture screenshots, investigate failures and coordinate releases across your Apple apps.</p>
+<p class="compat">Works with Xcode, Codex and Fastlane.</p>
 <div class="actions"><a class="primary" href="#start">Get started <span>↓</span></a><a href="#builder">Build a command <span>→</span></a></div>
 </div>
 <img class="stack" src="stack.svg" alt="Three stacked layers representing build, test and ship" width="560" height="458">
 </section>
 <div class="bar"><div class="wrap"><span>iOS · tvOS · macOS</span><b>+</b><span>Swift packages</span><b>+</b><span>Local Go CLI</span><b>+</b><span>JSON &amp; Markdown</span></div></div>
 <section class="wrap block benefits" id="why">
-<div class="label">WHY APPS-FACTORY?</div>
-<h2>What changes on your next release?</h2>
-<p class="lead">Once you’ve chosen the right schemes, devices and release steps, your teammate, CI runner and coding agent can reuse those decisions.</p>
+<div class="label">V1 RELEASE CANDIDATE</div>
+<h2>Why use Apps Factory?</h2>
+<p class="lead">If you maintain several apps on your own, save their paths and schemes once. Run <code>apps-factory verify --all</code> from that folder to see which apps passed, which failed and which checks were skipped.</p>
 <div class="benefit-grid">
 <article><div class="label">01 / MULTIPLE APPS</div><h3>Catch a broken TV build</h3><p>Put the phone and TV schemes in one manifest. Run <code>verify --all</code>. If iOS passes and tvOS fails, you get separate results and a failing exit code for CI.</p><a href="#batch-guide">Set up multiple apps →</a></article>
 <article><div class="label">02 / DEBUGGING</div><h3>Start with the result</h3><p>In one Orbit iOS compile, the raw log was <strong>119,974 bytes</strong>. The JSON report was <strong>1,204 bytes</strong>. Check failures, warnings and skipped tests first. Keep the full log for diagnosis.</p><a href="#compare">See what we measured →</a></article>
@@ -44,22 +45,20 @@ export PATH="$HOME/.local/bin:$PATH"</pre></div>
 </div>
 <h3>2. Choose your project</h3>
 <div class="tabs" role="group" aria-label="Choose project type">
-<button data-flow="sample" aria-pressed="false">Try Orbit</button><button data-flow="existing" aria-pressed="true">Existing app</button><button data-flow="new" aria-pressed="false">New project</button><button data-flow="multi" aria-pressed="false">Multiple apps</button><button data-flow="package" aria-pressed="false">Swift package</button></div>
+<button data-flow="multi" aria-pressed="true">Multiple apps</button><button data-flow="sample" aria-pressed="false">Try Orbit</button><button data-flow="existing" aria-pressed="false">Existing app</button><button data-flow="new" aria-pressed="false">New project</button><button data-flow="package" aria-pressed="false">Swift package</button></div>
 <div class="split">
-<div class="guide" aria-live="polite"><h3 id="flowtitle">Start with your Xcode project</h3><p id="guide">Use the directory containing your workspace or project. Share your scheme in Xcode and install a matching simulator runtime. No manifest is required.</p>
-<p>Replace the sample path and scheme with yours. For tvOS or macOS, select your platform in the <a href="#builder">command builder</a>.</p></div>
-<div class="terminal"><div class="cap"><span><i></i><i></i><i></i></span> zsh <button data-copy="quick">Copy</button></div><pre id="quick">apps-factory doctor
-apps-factory detect
-apps-factory verify</pre></div>
+<div class="guide" aria-live="polite"><h3 id="flowtitle">Check all your apps</h3><p id="guide">In the trusted folder containing your projects, run <code>apps-factory init --discover</code> once. Review the app paths, platforms and schemes in <code>apps-factory.json</code>. From that folder, run the command below whenever you want to check every configured app.</p>
+<p>Use the <a href="#builder">command builder</a> to choose a platform, target one app or customize your checks.</p></div>
+<div class="terminal"><div class="cap"><span><i></i><i></i><i></i></span> zsh <button data-copy="quick">Copy</button></div><pre id="quick">apps-factory verify --all</pre></div>
 </div>
 <p class="hint">Open the run directory printed by <code>verify</code> to find the raw log, JSON report, Markdown summary and any screenshots. Use <code>--skip-sim</code> to skip screenshots. Simulator tests still need a runtime.</p>
 </section>
 <section class="wrap block map-section" id="architecture">
 <div class="label">SYSTEM ARCHITECTURE</div>
 <h2>How Apps Factory works</h2>
-<p class="lead">Run the same CLI from Terminal, an IDE agent or macOS CI. Follow a branch to open its walkthrough. You can stop after any local check.</p>
+<p class="lead">Xcode builds and tests your apps. Codex can run the CLI and investigate failures using the reports. Fastlane is optional for local checks and required for listing sync and review submission. Select a branch to open its walkthrough.</p>
 <figure class="system-map" aria-label="Apps Factory command flow">
-<div class="sources"><span>Terminal</span><span>IDE agent</span><span>macOS CI</span></div>
+<div class="sources"><span>Terminal</span><span>Codex</span><span>macOS CI</span></div>
 <div class="router"><strong>apps-factory</strong><span>Go CLI on your Mac or runner</span><small>Project directory or apps-factory.json</small></div>
 <div class="branches">
 <a href="#test-guide"><small>01 &nbsp; LOCAL</small><strong>Build &amp; test</strong><span>Xcode or SwiftPM</span><code>verify · preflight</code><b>Logs, JSON &amp; Markdown ↗</b></a>

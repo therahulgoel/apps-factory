@@ -2,12 +2,11 @@
 const byId = id => document.getElementById(id);
 const flows = {
   sample: ['Try the included Orbit app', 'From the apps-factory checkout, build the sample without signing or launching a simulator. This checks compilation and runs offline checks. Test results will say skipped.', 'apps-factory verify --dir testdata/Orbit --scheme Orbit --platform ios --skip-tests --skip-sim --preflight'],
-  existing: ['Start with your Xcode project', byId('guide').textContent,
+  existing: ['Start with your Xcode project', 'Use the directory containing your workspace or project. Share your scheme in Xcode and install a matching simulator runtime. No manifest is required.',
     'cd ~/Developer/Orbit &&\napps-factory doctor &&\napps-factory detect &&\napps-factory verify --scheme Orbit'],
   new: ['Create an app in Xcode', 'Choose File → New → Project, select an App template and include a test target. Save the app and share its scheme. The CLI uses your Xcode project. The init command only creates configuration files.',
     'cd ~/Developer/MyApp &&\napps-factory doctor &&\napps-factory verify --scheme MyApp --skip-tests &&\napps-factory verify --scheme MyApp'],
-  multi: ['Find apps in one folder', 'Use the parent of your trusted Xcode projects or repositories. Discovery reads Release settings and shared schemes. Review generated app keys, directories and teams before shipping. Existing manifests are preserved.',
-    'cd ~/Developer/OrbitSuite &&\n( [ -f apps-factory.json ] || apps-factory init --discover ) &&\napps-factory apps &&\napps-factory doctor --all &&\napps-factory verify --all --preflight --skip-sim'],
+  multi: [byId('flowtitle').textContent, byId('guide').textContent, 'apps-factory verify --all'],
   package: ['Run a Swift package on macOS', 'Point the CLI at the directory containing Package.swift. Tests run on the host Mac with a fresh scratch directory. Use an Xcode app project to run simulator tests or make an archive.',
     'cd ~/Developer/OrbitKit &&\napps-factory verify --platform macos --json']
 };
@@ -19,7 +18,7 @@ function chooseFlow(key) {
   byId('quick').textContent = code;
 }
 document.querySelectorAll('[data-flow]').forEach(b => b.onclick = () => chooseFlow(b.dataset.flow));
-chooseFlow('existing');
+chooseFlow('multi');
 function quote(s) {
   return /^[a-zA-Z0-9_./-]+$/.test(s) ? s : "'" + s.replaceAll("'", "'\\''") + "'";
 }

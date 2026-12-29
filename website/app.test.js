@@ -32,6 +32,11 @@ test('command generation respects hidden options and shell quotes', () => {
   nodes.cmd.value = 'verify';
   const context = {document:{getElementById:id=>nodes[id],querySelectorAll:q=>q==='[data-for]'?labels:[]}};
   vm.runInNewContext(js,context);
+  assert.equal(nodes.quick.textContent, 'apps-factory verify --all');
+  context.chooseFlow('existing');
+  assert.match(nodes.quick.textContent, /--scheme Orbit/);
+  context.chooseFlow('multi');
+  assert.equal(nodes.quick.textContent, 'apps-factory verify --all');
   function preview() {context.update();return nodes.preview.textContent;}
   assert.equal(preview(),'apps-factory verify');
   nodes.scheme.value="John's App";

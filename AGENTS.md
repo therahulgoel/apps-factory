@@ -2,6 +2,10 @@
 
 This repository builds the Apple development CLI and its static developer guide. Treat it as a Go project. To generate instructions for an app that consumes the CLI, run apps-factory agents inside that app's repository. The generator preserves an existing AGENTS.md.
 
+## Product direction
+
+Build a local software factory for independent developers managing multiple Apple apps. Keep discovery, verification, failure diagnosis and release planning usable from one manifest. Keep the core workflow independent of third-party distribution CLIs. Codex can consume reports and Fastlane supports optional workflows. Preserve direct Apple API access for existing commands.
+
 ## Start here
 
 - Read README.md, PLAN.md and docs/release.md before changing a release command. Read docs/research.md before making comparisons or performance claims.

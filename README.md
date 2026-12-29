@@ -1,6 +1,18 @@
 # apps-factory
 
-A local Go CLI for Xcode projects, workspaces and Swift packages. Verify Apple apps, inspect compact diagnostics, check submission metadata and prepare signed releases. [Release checklist](PLAN.md) · [MIT license](LICENSE) · [Changes](CHANGELOG.md)
+**One command to check every app you maintain.**
+
+Apps Factory is a local software factory for independent developers. Discover projects, run tests, capture screenshots, investigate failures and coordinate releases across your Apple apps.
+
+After installation, run `apps-factory init --discover` once in a trusted folder containing your projects. Review the generated `apps-factory.json`, then run this from the same folder.
+
+```sh
+apps-factory verify --all
+```
+
+Xcode builds and tests your apps. Each app gets its own report. Codex can use the reports to investigate failures. Fastlane is optional for verification and required for listing sync and review submission.
+
+[Release checklist](PLAN.md) · [MIT license](LICENSE) · [Changes](CHANGELOG.md)
 
 [Developer guide](https://therahulgoel.github.io/apps-factory/) · [Apple release runbook](docs/release.md) · [Research and measurements](docs/research.md) · [Agent instructions](AGENTS.md)
 
@@ -10,7 +22,8 @@ A local Go CLI for Xcode projects, workspaces and Swift packages. Verify Apple a
 |---|---|
 | Compile the included sample from this checkout | `apps-factory verify --dir testdata/Orbit --skip-tests --skip-sim --preflight` |
 | Find existing Apple projects | `apps-factory init --discover` |
-| Check all apps | `apps-factory doctor --all` |
+| Check development tools and runtimes | `apps-factory doctor --all` |
+| Build and test all configured apps | `apps-factory verify --all` |
 | Set up agent instructions | `apps-factory agents` |
 | Capture sample screens | `apps-factory screenshots --dir testdata/Orbit --plan screens.json` |
 | Check team key access | `apps-factory auth --app mobile` |
