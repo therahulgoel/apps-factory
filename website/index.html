@@ -9,7 +9,7 @@
 <body id="top">
 <a class="skip" href="#start">Skip to setup</a>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="mark.svg" alt="" width="34" height="34">apps-factory</a>
-<nav aria-label="Guide"><a href="#why">Why</a><a href="#start">Start</a><a href="#architecture">Architecture</a><a href="#builder">Builder</a><a href="#delivery">Ship</a><a href="#reference">Docs</a></nav>
+<nav aria-label="Guide"><a href="#why">Why</a><a href="#start">Start</a><a href="#architecture">Architecture</a><a href="#builder">Builder</a><a href="#delivery">Ship</a><a href="#showcase">Showcase</a><a href="#reference">Docs</a></nav>
 <a class="repo" href="https://github.com/therahulgoel/apps-factory">GitHub <span>↗</span></a></div></header>
 <main>
 <section class="wrap hero">
@@ -201,6 +201,22 @@ apps-factory release --app mobile --version 1.0 --build 42</pre></div>
 }</pre></details></div>
 </div>
 <div class="handoff"><div><h3>Use both together</h3><p>Review the JSON for private data before sharing it. Paste only the fields you need with this prompt.</p></div><div><p id="prompt">Read this apps-factory report. Separate build failures, test failures, skipped checks and preflight warnings. Quote the evidence for each finding and suggest the next check. Flag anything the report can’t establish.</p><button data-copy="prompt">Copy prompt</button></div></div>
+</section>
+<section class="wrap block" id="showcase" aria-labelledby="showcase-title">
+<h2 id="showcase-title">Wall of Apps</h2>
+<p>Apps that use Apps Factory.</p>
+<ul class="app-wall">
+<li><a href="https://github.com/therahulgoel/apps-factory/tree/main/testdata/Orbit">
+<svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
+<rect width="60" height="60" rx="15" fill="#1c201e"/>
+<ellipse cx="30" cy="30" rx="24" ry="11" transform="rotate(-38 30 30)" fill="none" stroke="#fcf8ed" stroke-width="1.6"/>
+<circle cx="30" cy="30" r="9" fill="#ff7646"/><circle cx="46" cy="14" r="4" fill="#fcf8ed"/>
+</svg>
+<span>Orbit</span><small>Sample app</small></a></li>
+<li><a href="https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml" aria-label="Submit your app on GitHub">
+<span class="add-icon" aria-hidden="true">+</span>
+<span>Submit yours</span><small>GitHub ↗</small></a></li>
+</ul>
 </section>
 <section class="wrap block" id="reference"><div class="label">05 / REFERENCE</div><h2>From local builds to CI</h2>
 <details open id="manifest-guide"><summary>Which files do I need?</summary><p>For one app, point <code>--dir</code> at the folder containing a single workspace, project or Package.swift. If Xcode lists multiple schemes, pass <code>--scheme</code>. A Swift package runs on the Mac host.</p>

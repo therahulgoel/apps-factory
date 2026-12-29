@@ -98,3 +98,15 @@ test('developer guide matches the Orbit fixture and covers every CLI command', (
   assert.match(html,/id="architecture"/);
   assert.match(html,/id="why"/);
 });
+test('showcase links to a reviewed public GitHub submission form', () => {
+  const template = 'showcase.yml';
+  const link = 'https://github.com/therahulgoel/apps-factory/issues/new?template=' + template;
+  const section = html.match(/<section [^>]*id="showcase"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.ok(section.includes('href="' + link + '"'));
+  assert.match(section, /Wall of Apps/);
+  assert.match(section, /Sample app/);
+  const form = fs.readFileSync(path.join(__dirname,'../.github/ISSUE_TEMPLATE',template),'utf8');
+  assert.match(form, /submission is public/);
+  for (const field of ['app-name','link','platforms','workflow','permission']) assert.ok(form.includes('id: ' + field));
+  assert.match(form,/id: permission[\s\S]+required: true/);
+});

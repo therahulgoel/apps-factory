@@ -215,3 +215,17 @@ header nav{flex-wrap:wrap}
 .hero h1{text-wrap:balance}
 .hero .compat{font-size:15px;font-weight:600;color:var(--ink);margin:12px 0 0}
 .hero .actions{flex-wrap:wrap}
+
+/* Wall of Apps */
+#showcase{text-align:center;border-top:1px solid var(--line)}
+#showcase p{margin:12px auto 28px}
+.app-wall{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 12px;margin:0;padding:0;list-style:none}
+.app-wall a{display:grid;justify-items:center;gap:2px;width:112px;font-size:15px;font-weight:600;overflow-wrap:anywhere;border-radius:12px}
+.app-wall small{color:var(--muted);font-weight:400}
+.app-wall :is(svg,img,.add-icon){width:72px;height:72px;margin-bottom:8px;border-radius:18px}
+.app-wall :is(svg,img){box-shadow:0 4px 10px #1c201e1a}
+.add-icon{display:grid;place-items:center;border:1.5px dashed #b44a26;background:#fff5ef;color:#ac3915;font:300 36px/1 system-ui}
+.app-wall a:is(:hover,:focus-visible) :is(svg,img,.add-icon){outline:2px solid var(--accent);outline-offset:3px}
+@media(min-width:761px){header nav{gap:clamp(10px,1.8vw,28px)}}
+@media(max-width:760px){header nav{justify-content:flex-start;gap:0 16px}}
+@media(max-width:480px){header nav{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 6px}header nav a{padding-block:11px}}

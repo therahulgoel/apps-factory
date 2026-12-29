@@ -1,0 +1,62 @@
+name: Submit an app to the showcase
+description: Share how your Apple app uses Apps Factory.
+title: "[Showcase] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Add your app name to the issue title. This submission is public and reviewed before publication.
+        Only include information you want to share publicly. Leave out keys, logs, private builds and customer data.
+  - type: input
+    id: app-name
+    attributes:
+      label: App name
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Public app link
+      description: Use an HTTPS link to the App Store, project site or public repository.
+      placeholder: https://apps.apple.com/…
+    validations:
+      required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Platforms
+      multiple: true
+      options:
+        - iOS
+        - iPadOS
+        - tvOS
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: What does the app do?
+      description: Describe it in one sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: How do you use Apps Factory?
+      description: Give one concrete example. Include the command if you can remove private details.
+      placeholder: We run apps-factory verify --all before merging changes to our shared Swift package.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Developer or team credit (optional)
+      description: Leave blank to feature only the app.
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Permission to feature this app
+      options:
+        - label: I maintain this app or have permission to submit it. I authorize Apps Factory to display the submitted details and link on its public website.
+          required: true

@@ -16,6 +16,10 @@ Xcode builds and tests your apps. Each app gets its own report. Codex can use th
 
 [Developer guide](https://therahulgoel.github.io/apps-factory/) · [Apple release runbook](docs/release.md) · [Research and measurements](docs/research.md) · [Agent instructions](AGENTS.md)
 
+## App showcase
+
+[See the showcase](https://therahulgoel.github.io/apps-factory/#showcase) or [submit your app on GitHub](https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml). Share a public link and one way you use Apps Factory. Submissions are public and reviewed before listing.
+
 ## Choose a starting point
 
 | Goal | Command |

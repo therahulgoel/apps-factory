@@ -41,6 +41,11 @@ const assert = require('node:assert/strict');
       assert.equal(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).screens.length, 2);
       await page.locator('#why a[href="#batch-guide"]').click();
       await page.waitForSelector('#batch-guide[open]');
+      await page.getByRole('link', {name:'Showcase',exact:true}).click();
+      await page.waitForURL('**/#showcase');
+      const submitApp = page.getByRole('link', {name:/Submit your app on GitHub/});
+      assert.ok(await submitApp.isVisible());
+      assert.equal(await submitApp.getAttribute('href'),'https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml');
       assert.deepEqual(errors, []);
       await page.close();
     }

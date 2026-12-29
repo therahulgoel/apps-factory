@@ -16,3 +16,9 @@ Use temporary fixtures for failure paths. The integration suite substitutes loca
 Edit website/index.html and its adjacent assets. Run `node website/build.js --standalone` to refresh the root page for branch-based Pages and create the offline preview in dist. Commit the generated root index.html alongside website changes. The Pages workflow serves the same guide from website directly. Run `node website/build.js --check` to detect drift.
 
 With an installed simulator runtime on macOS, build the CLI and run `bash testdata/check-simulator.sh ios` or `bash testdata/check-simulator.sh tvos`. The script copies the fixture to a temporary directory and checks a passing test, screenshot text and an intentional assertion failure. It writes diagnostic files to simulator-results.
+
+## App showcase
+
+Use the [public submission form](https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml) for apps you maintain or have permission to share. To correct or remove an entry, comment on its original issue or open a new issue linking to the listing.
+
+Before publishing, check the public HTTPS destination, the submitted workflow and permission. Add a linked app icon and name before the submission tile in the Wall of Apps in `website/index.html`. Only use artwork with permission. Keep Orbit labeled as a sample. Never embed user-provided HTML or tracking assets. Regenerate the site with `node website/build.js --standalone` and run `node --test website/app.test.js`.
