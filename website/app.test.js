@@ -102,7 +102,8 @@ test('showcase offers a copyable app ID command without a submission tile', () =
   const template = 'showcase.yml';
   const link = 'https://github.com/therahulgoel/apps-factory/issues/new?template=' + template;
   const section = html.match(/<section [^>]*id="showcase"[^>]*>([\s\S]*?)<\/section>/)[1];
-  assert.ok(!section.includes(link));
+  assert.doesNotMatch(section, /Submit yours|add-icon/);
+  assert.ok(section.includes(link));
   assert.ok(section.includes('apps-factory apps wall submit --app "APP_ID" --confirm'));
   assert.match(section,/data-copy="wall-command"/);
   assert.match(section, /Wall of Apps/);
@@ -111,4 +112,30 @@ test('showcase offers a copyable app ID command without a submission tile', () =
   assert.match(form, /submission is public/);
   for (const field of ['app-name','link','platforms','workflow','permission']) assert.ok(form.includes('id: ' + field));
   assert.match(form,/id: permission[\s\S]+required: true/);
+});
+
+test('wall validates CLI and form consent and ignores unrelated issues', () => {
+  const {parse} = require('../.github/scripts/showcase.cjs');
+  const issue = {number:12,title:'[Showcase] App 123',body:'Please review https://apps.apple.com/app/id123 for the Wall of Apps. I confirm that this app uses Apps Factory and I have permission to feature it.'};
+  assert.equal(parse(issue).id,'123');
+  assert.equal(parse({...issue,body:'https://apps.apple.com/app/id123'}),null);
+  assert.equal(parse({...issue,title:'[Showcase] App 1234'}),null);
+  const form={number:7,title:'[Showcase] Test',body:'### Public App Store link\r\n\r\nhttps://apps.apple.com/in/app/test/id987?x=y\r\n\r\n- [x] I maintain this app or have permission to submit it.'};
+  assert.deepEqual(parse(form),{issue:7,country:'in',id:'987'});
+  assert.equal(parse({...form,body:form.body.replace('apps.apple.com','example.org')}),null);
+  assert.equal(parse({...form,body:form.body.replace('[x]','[ ]')}),null);
+});
+
+test('wall selects only matching Apple results and safely renders each app once', () => {
+  const {lookup,merge} = require('../.github/scripts/showcase.cjs');
+  const {render} = require('./wall.cjs');
+  const item={wrapperType:'software',trackId:123,trackName:'A & <B>',artworkUrl100:'https://is1-ssl.mzstatic.com/image/thumb/icon.jpg'};
+  const app = lookup({id:'123',issue:7},url=>({results:url.endsWith('country=in')?[item]:[]}));
+  assert.equal(app.country,'in');
+  assert.equal(lookup({id:'42',issue:7},()=>({results:[item]})),null);
+  assert.equal(merge(app,[app]).length,1);
+  assert.match(render([app]), /A &amp; &lt;B&gt;/);
+  assert.match(render([app]), /https:\/\/apps.apple.com\/in\/app\/id123/);
+  assert.throws(()=>render([app,app]));
+  assert.throws(()=>render([{...app,icon:'https://example.org/x.png'}]));
 });

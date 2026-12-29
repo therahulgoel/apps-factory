@@ -1,7 +1,16 @@
 // Publish the same guide when GitHub Pages serves the main branch at its root.
 const fs = require('node:fs');
 const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const site = path.join(__dirname,'index.html');
+const original = fs.readFileSync(site,'utf8');
+const wall = require('./wall.cjs').render(require('./apps.json'));
+const region = /<!-- approved apps -->[\s\S]*?<!-- end approved apps -->/;
+if (!region.test(original)) throw Error('Missing app wall markers');
+const source = original.replace(region, () => '<!-- approved apps -->\n' + wall + '<!-- end approved apps -->');
+if (source !== original) {
+  if (process.argv.includes('--check')) throw Error('Refresh the Wall of Apps with node website/build.js');
+  fs.writeFileSync(site, source);
+}
 const root = '<!-- Generated from website/index.html by node website/build.js -->\n' +
   source.replace(/(href|src)="(mark\.svg|stack\.svg|styles\.css|app\.js)"/g, '$1="website/$2"');
 const target = path.join(__dirname,'..','index.html');

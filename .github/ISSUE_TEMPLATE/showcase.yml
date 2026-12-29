@@ -16,9 +16,9 @@ body:
   - type: input
     id: link
     attributes:
-      label: Public app link
-      description: Use an HTTPS link to the App Store, project site or public repository.
-      placeholder: https://apps.apple.com/…
+      label: Public App Store link
+      description: Paste the apps.apple.com link for your storefront, including the numeric app ID.
+      placeholder: https://apps.apple.com/in/app/example/id1234567890
     validations:
       required: true
   - type: dropdown

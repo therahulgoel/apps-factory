@@ -234,3 +234,6 @@ header nav{flex-wrap:wrap}
 @media(min-width:761px){header nav{gap:clamp(10px,1.8vw,28px)}}
 @media(max-width:760px){header nav{justify-content:flex-start;gap:0 16px}}
 @media(max-width:480px){header nav{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 6px}header nav a{padding-block:11px}}
+
+.wall-submit p a{color:#a93916;text-decoration:underline}
+.app-wall:has(img) .sample-app{display:none}

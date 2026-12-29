@@ -1,0 +1,81 @@
+name: Review Wall of Apps
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/showcase.yml']
+  issues:
+    types: [opened, labeled]
+permissions: {}
+jobs:
+  intake:
+    if: github.event_name == 'push' || (github.event.action == 'opened' && startsWith(github.event.issue.title, '[Showcase] '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node .github/scripts/showcase.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+  review:
+    if: github.event.action == 'labeled' && startsWith(github.event.issue.title, '[Showcase] ') && (github.event.label.name == 'showcase-approved' || github.event.label.name == 'showcase-rejected')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      publish: ${{ steps.review.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: review
+        run: node .github/scripts/showcase.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publish reviewed metadata
+        if: steps.review.outputs.publish == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            git reset --hard origin/main
+            node .github/scripts/showcase.cjs merge "$RUNNER_TEMP/approved.json"
+            node website/build.js
+            node website/build.js --check
+            node --test website/app.test.js
+            git add website/apps.json website/index.html index.html
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Publish approved Wall of Apps entry #${{ github.event.issue.number }}"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+  deploy:
+    needs: review
+    if: needs.review.outputs.publish == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+  finish:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Close the published request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY" --comment "Your app is listed on the [Wall of Apps](https://therahulgoel.github.io/apps-factory/#showcase). Thank you!"
