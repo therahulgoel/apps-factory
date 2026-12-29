@@ -26,7 +26,7 @@ const usage = `apps-factory • local Apple app verification
   submit    Request App Review --app NAME --version V --build N [--execute]
   screenshots Capture app screens [--app NAME] [--plan FILE] [--locale en-US] [--appearance light,dark]
   init      Create apps-factory.json and example metadata [--force]
-  apps      List configured applications
+  apps      List configured applications or preview a public submission with apps wall submit --app APP_ID
   detect    Discover a workspace, project or Swift package
   verify    Build and test [--isolate] [--preflight] [--skip-tests] [--skip-sim] [--ci]
   preflight Check local privacy files and metadata [--metadata FILE] [--strict]
@@ -52,6 +52,12 @@ func cli(args []string) int {
 	if cmd == "auth" && len(args) > 1 && args[1] == "login" {
 		args = args[1:]
 	}
+	wall := cmd == "apps" && len(args) >= 3 && args[1] == "wall" && args[2] == "submit"
+	if wall {
+		args = args[2:]
+		cmd = "apps wall submit"
+	}
+	var confirm bool
 	var so storeOptions
 	so.Command = cmd
 	var discover, provision bool
@@ -64,7 +70,12 @@ func cli(args []string) int {
 	var all, force, isolate, skipTests, skipSim, multi, pf, strict, ci, upload, execute, bump, noBump, release bool
 	js := fs.Bool("json", false, "Machine-readable output")
 	timeout := fs.Duration("timeout", commandTimeout, "Overall deadline (e.g. 15m)")
-	fs.StringVar(&dir, "dir", ".", "Project or manifest directory")
+	if wall {
+		fs.StringVar(&app, "app", "", "Numeric App Store ID")
+		fs.BoolVar(&confirm, "confirm", false, "Submit a public GitHub issue via gh and confirm permission to feature this app")
+	} else {
+		fs.StringVar(&dir, "dir", ".", "Project or manifest directory")
+	}
 	if remote || cmd == "doctor" || cmd == "screenshots" || cmd == "verify" || cmd == "preflight" || cmd == "ship" || cmd == "clean" {
 		fs.StringVar(&app, "app", "", "Manifest key")
 		if !remote {
@@ -181,6 +192,12 @@ func cli(args []string) int {
 	ctx, cancel := context.WithTimeout(old, *timeout)
 	runContext = ctx
 	defer func() { cancel(); runContext = old }()
+	if wall {
+		if err := submitWall(app, confirm, *js); err != nil {
+			return fail(err)
+		}
+		return 0
+	}
 	root, e := filepath.Abs(dir)
 	if e != nil {
 		return fail(e)

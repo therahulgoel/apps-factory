@@ -222,10 +222,15 @@ header nav{flex-wrap:wrap}
 .app-wall{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 12px;margin:0;padding:0;list-style:none}
 .app-wall a{display:grid;justify-items:center;gap:2px;width:112px;font-size:15px;font-weight:600;overflow-wrap:anywhere;border-radius:12px}
 .app-wall small{color:var(--muted);font-weight:400}
-.app-wall :is(svg,img,.add-icon){width:72px;height:72px;margin-bottom:8px;border-radius:18px}
+.app-wall :is(svg,img){width:72px;height:72px;margin-bottom:8px;border-radius:18px}
 .app-wall :is(svg,img){box-shadow:0 4px 10px #1c201e1a}
-.add-icon{display:grid;place-items:center;border:1.5px dashed #b44a26;background:#fff5ef;color:#ac3915;font:300 36px/1 system-ui}
-.app-wall a:is(:hover,:focus-visible) :is(svg,img,.add-icon){outline:2px solid var(--accent);outline-offset:3px}
+ .wall-submit{max-width:660px;margin:32px auto 0}
+.wall-submit h3{font-size:18px;margin-bottom:14px}
+.wall-submit .terminal{display:flex;align-items:center;text-align:left}
+.wall-submit pre{flex:1;min-width:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall-submit button{margin-right:12px;background:#353c38;color:white;border:1px solid #69746d;border-radius:8px;padding:10px 14px;font-size:14px}
+#showcase .wall-submit p{font-size:14px;margin:12px auto 0;max-width:560px}
+.app-wall a:is(:hover,:focus-visible) :is(svg,img){outline:2px solid var(--accent);outline-offset:3px}
 @media(min-width:761px){header nav{gap:clamp(10px,1.8vw,28px)}}
 @media(max-width:760px){header nav{justify-content:flex-start;gap:0 16px}}
 @media(max-width:480px){header nav{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 6px}header nav a{padding-block:11px}}

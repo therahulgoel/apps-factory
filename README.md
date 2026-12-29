@@ -18,7 +18,13 @@ Xcode builds and tests your apps. Each app gets its own report. Codex can use th
 
 ## App showcase
 
-[See the showcase](https://therahulgoel.github.io/apps-factory/#showcase) or [submit your app on GitHub](https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml). Share a public link and one way you use Apps Factory. Submissions are public and reviewed before listing.
+To join the [Wall of Apps](https://therahulgoel.github.io/apps-factory/#showcase), replace APP_ID with your numeric App Store ID. Preview locally with the following command.
+
+```sh
+apps-factory apps wall submit --app "APP_ID"
+```
+
+Add `--confirm` to open a public review issue using your signed-in GitHub CLI account. This confirms you have permission to list the app. Only the public app link, ID and permission statement are sent. You can also use the [web form](https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml). A maintainer reviews submissions before listing.
 
 ## Choose a starting point
 

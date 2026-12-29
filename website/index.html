@@ -213,10 +213,12 @@ apps-factory release --app mobile --version 1.0 --build 42</pre></div>
 <circle cx="30" cy="30" r="9" fill="#ff7646"/><circle cx="46" cy="14" r="4" fill="#fcf8ed"/>
 </svg>
 <span>Orbit</span><small>Sample app</small></a></li>
-<li><a href="https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml" aria-label="Submit your app on GitHub">
-<span class="add-icon" aria-hidden="true">+</span>
-<span>Submit yours</span><small>GitHub ↗</small></a></li>
 </ul>
+<div class="wall-submit">
+<h3>Add your app</h3>
+<div class="terminal"><pre id="wall-command">apps-factory apps wall submit --app "APP_ID" --confirm</pre><button data-copy="wall-command" aria-label="Copy submission command">Copy</button></div>
+<p>Replace <code>APP_ID</code> with your numeric App Store ID. This uses GitHub CLI to open a public issue for review. Only submit an app you have permission to share.</p>
+</div>
 </section>
 <section class="wrap block" id="reference"><div class="label">05 / REFERENCE</div><h2>From local builds to CI</h2>
 <details open id="manifest-guide"><summary>Which files do I need?</summary><p>For one app, point <code>--dir</code> at the folder containing a single workspace, project or Package.swift. If Xcode lists multiple schemes, pass <code>--scheme</code>. A Swift package runs on the Mac host.</p>

@@ -43,9 +43,8 @@ const assert = require('node:assert/strict');
       await page.waitForSelector('#batch-guide[open]');
       await page.getByRole('link', {name:'Showcase',exact:true}).click();
       await page.waitForURL('**/#showcase');
-      const submitApp = page.getByRole('link', {name:/Submit your app on GitHub/});
-      assert.ok(await submitApp.isVisible());
-      assert.equal(await submitApp.getAttribute('href'),'https://github.com/therahulgoel/apps-factory/issues/new?template=showcase.yml');
+      await page.getByRole('button', {name:'Copy submission command'}).click();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()),'apps-factory apps wall submit --app "APP_ID" --confirm');
       assert.deepEqual(errors, []);
       await page.close();
     }

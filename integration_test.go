@@ -300,3 +300,34 @@ func TestPrivacyAndOutputFailures(t *testing.T) {
 		t.Fatal("unowned directory removed")
 	}
 }
+
+func TestWallSubmission(t *testing.T) {
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	trace := filepath.Join(bin, "request")
+	t.Setenv("TRACE", trace)
+	file(t, filepath.Join(bin, "gh"), `#!/bin/sh
+echo "$*" >> "$TRACE"
+echo https://github.com/therahulgoel/apps-factory/issues/7`)
+	run := func(code int, id string, flags ...string) string {
+		return invoke(t, code, append([]string{"apps", "wall", "submit", "--json", "--app", id}, flags...)...)
+	}
+	for _, id := range []string{"APP_ID", "0", "-1", "dev.app", "12/34"} {
+		run(1, id, "--confirm")
+	}
+	if !strings.Contains(run(0, "123"), `"submitted":false`) {
+		t.Fatal("missing preview")
+	}
+	if _, err := os.Stat(trace); !os.IsNotExist(err) {
+		t.Fatal("unexpected request")
+	}
+	if !strings.Contains(run(0, "123", "--confirm"), `"submitted":true`) {
+		t.Fatal("not submitted")
+	}
+	request := read(t, trace)
+	if !strings.Contains(request, "POST repos/therahulgoel/apps-factory/issues") || !strings.Contains(request, "https://apps.apple.com/app/id123") {
+		t.Fatal(request)
+	}
+	file(t, filepath.Join(bin, "gh"), "#!/bin/sh\nexit 1\n")
+	run(1, "123", "--confirm")
+}
